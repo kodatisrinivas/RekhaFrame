@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RekhaFrame — Script &amp; Shot Studio</title>
+  <style>
+    :root {
+      --bg-dark: #15110e;
+      --paper: #fbf5e8;
+      --paper-soft: #f2e7d2;
+      --ink: #241912;
+      --muted: #6c5949;
+      --crimson: #9e2a1c;
+      --gold: #c58b2a;
+      --emerald: #1f6b46;
+      --border: #d4c1a1;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans Telugu", Georgia, serif; }
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(197, 139, 42, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(158, 42, 28, 0.18), transparent 42%),
+        var(--bg-dark);
+      color: var(--ink);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 10px; z-index: 20;
+      background: linear-gradient(135deg, #fffaf0 0%, #f3e6cc 100%);
+      border: 1.5px solid var(--gold); border-radius: 16px; padding: 14px 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .seal {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--crimson), #6e170e);
+      color: #fff5df; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem;
+    }
+    .topbar h1 { font-size: 1.22rem; color: var(--crimson); }
+    .topbar small { color: var(--muted); font-size: 0.8rem; display: block; }
+    .card {
+      background: var(--paper); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      border-bottom: 1.5px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 1.05rem; color: var(--crimson); }
+    .pill {
+      background: rgba(197, 139, 42, 0.16); color: #6d4708; border: 1px solid rgba(197, 139, 42, 0.45);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    }
+    label { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 700; margin: 10px 0 5px; }
+    input, textarea, select {
+      width: 100%; background: #fffdf9; color: var(--ink);
+      border: 1.2px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.93rem;
+    }
+    textarea { min-height: 74px; resize: vertical; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .btn {
+      border: none; border-radius: 11px; padding: 10px 16px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; color: #fff;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--crimson), #7a1b11); }
+    .btn-gold { background: linear-gradient(135deg, #d0942e, #9b6713); }
+    .btn-emerald { background: linear-gradient(135deg, var(--emerald), #154b31); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .status { margin-top: 10px; font-size: 0.86rem; font-weight: 700; color: var(--emerald); min-height: 20px; }
+    .hidden { display: none; }
+    .scene-banner {
+      margin: 18px 0 12px; padding: 11px 16px; border-radius: 12px;
+      background: linear-gradient(90deg, #2d1f18 0%, #5c231b 100%);
+      color: #fff6e5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .shot-card {
+      display: grid; grid-template-columns: 300px 1fr; gap: 16px;
+      background: #fffdf8; border: 1.4px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    }
+    @media (max-width: 820px) { .shot-card { grid-template-columns: 1fr; } }
+    .frame-card {
+      background: linear-gradient(180deg, #fbf4e4 0%, #f1e3c6 100%);
+      border: 1.5px solid #8f7452; border-radius: 12px; padding: 10px;
+    }
+    .frame-meta {
+      margin-top: 8px; font-size: 0.76rem; color: var(--muted);
+      display: flex; justify-content: space-between; gap: 6px; font-weight: 700; flex-wrap: wrap;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      background: var(--paper-soft); border: 1px solid var(--border); border-radius: 8px;
+      padding: 3px 9px; font-size: 0.76rem; font-weight: 700; color: var(--ink);
+    }
+    .edit-area { min-height: 56px; font-size: 0.88rem; }
+    .prompt-area {
+      background: #1d1612; color: #ffe7b3; border-color: #5c4632;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; min-height: 74px;
+    }
+    pre {
+      background: #16110e; color: #b7f5d0; border-radius: 14px; padding: 14px;
+      font-size: 0.8rem; overflow-x: auto; white-space: pre-wrap; margin-top: 12px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .topbar, .input-card, .btn-row, .json-panel { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal">రే</div>
+        <div>
+          <h1>RekhaFrame — రేఖాఫ్రేమ్ స్టూడియో</h1>
+          <small>Live Prop Sketch • అన్ని తెలుగు యాసలు • Editable Text &amp; JSON</small>
+        </div>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn btn-gold" onclick="loadSankrantiPreset()">30s Sankranti Preset</button>
+        <button class="btn btn-emerald" onclick="window.print()">Print Sheet</button>
+      </div>
+    </header>
+
+    <section class="card input-card">
+      <div class="section-head">
+        <h2>1. కథా ఆలోచన (Inception to Frame)</h2>
+        <span class="pill">Zero API Cost</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="title">శీర్షిక (Title)</label>
+          <input id="title" type="text" value="సంక్రాంతి ఉదయం — ముగ్గు, దీపం &amp; గాలిపటం" />
+        </div>
+        <div>
+          <label for="dialect">తెలుగు యాస / శైలి</label>
+          <select id="dialect">
+            <option value="ప్రామాణిక తెలుగు">ప్రామాణిక తెలుగు</option>
+            <option value="తెలంగాణ యాస" selected>తెలంగాణ యాస</option>
+            <option value="రాయలసీమ యాస">రాయలసీమ యాస</option>
+            <option value="కోస్తా / ఆంధ్ర యాస">కోస్తా / ఆంధ్ర యాస</option>
+            <option value="ఉత్తరాంధ్ర (శ్రీకాకుళం) యాస">ఉత్తరాంధ్ర (శ్రీకాకుళం) యాస</option>
+            <option value="బాపు-రమణ శైలి తెలుగు">బాపు-రమణ శైలి తెలుగు</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="concept">కాన్సెప్ట్ / కథా ఆలోచన</label>
+      <textarea id="concept">ముగ్గు, గొబ్బెమ్మలు, దీపం, గాలిపటం, అరిసెలు, ఎద్దుల పూజ, చివర్లో శుభాకాంక్షల బ్యానర్‌తో పండుగ కథ.</textarea>
+
+      <div class="grid-3">
+        <div>
+          <label for="sceneCount">సీన్ల సంఖ్య</label>
+          <select id="sceneCount">
+            <option value="2">2 Scenes</option>
+            <option value="3" selected>3 Scenes</option>
+            <option value="4">4 Scenes</option>
+          </select>
+        </div>
+        <div>
+          <label for="shotsPerScene">ఒక్కో సీన్‌లో షాట్లు</label>
+          <select id="shotsPerScene">
+            <option value="2">2 Shots</option>
+            <option value="3" selected>3 Shots</option>
+            <option value="4">4 Shots</option>
+          </select>
+        </div>
+        <div>
+          <label for="targetModel">వీడియో టూల్ ప్రొఫైల్</label>
+          <select id="targetModel">
+            <option value="SeeDance 2.5">SeeDance 2.5</option>
+            <option value="Veo 3.1">Veo 3.1 / Flow</option>
+            <option value="HappyWan">HappyWan</option>
+            <option value="Kling Omni Pro">Kling Omni Pro</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="charLock">పాత్రల స్థిరత్వం (Character Lock — EN)</label>
+      <input id="charLock" type="text" value="Telugu villagers in traditional festive attire, warm golden morning sunlight, clean composition without watermarks" />
+
+      <div class="btn-row">
+        <button class="btn btn-primary" style="flex:1;" onclick="generateStudio()">స్క్రిప్ట్, రేఖాచిత్ర ఫ్రేమ్‌లు &amp; ప్రాంప్ట్‌లు రూపొందించు</button>
+      </div>
+      <div id="status" class="status"></div>
+    </section>
+
+    <section id="sheetCard" class="card hidden"></section>
+
+    <section id="jsonPanel" class="card json-panel hidden">
+      <div class="section-head">
+        <h2>Export JSON (Live Synced)</h2>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn btn-gold" onclick="syncAndCopyJson()">Sync &amp; Copy JSON</button>
+          <button class="btn btn-emerald" onclick="downloadJson()">Download .json</button>
+        </div>
+      </div>
+      <pre id="jsonPre"></pre>
+    </section>
+  </div>
+
+  <script>
+    let studioData = null;
+
+    const DIALECT_SAMPLES = {
+      "ప్రామాణిక తెలుగు": ["చూడు బాబు, పొద్దున్నే ఊరంతా ఎంత బాగుందో.", "మన పండుగంటే మనుషుల కలివిడి.", "పండుగ శుభాకాంక్షలు."],
+      "తెలంగాణ యాస": ["సూడు బిడ్డా, పొద్దుట్లనే ఊరంత ఎట్ల మెరుస్తుందో.", "పండుగంటే ఇజ్జత్, ఆప్యాయత రా.", "సంక్రాంతి శుభాకాంక్షలు!"],
+      "రాయలసీమ యాస": ["సూడు నాయనా, తెల్లారేటప్పటికి ఊరంతా ఎట్టా మెరుస్తాండదో.", "మన పండుగ కదా, మనసారా నవ్వుకోవాల.", "పండుగ శుభాకాంక్షలు."],
+      "కోస్తా / ఆంధ్ర యాస": ["చూడు తమ్ముడూ, పొద్దున్నే ఊరంతా ఎలా మెరుస్తుందో.", "పండుగ సందడి మొదలైంది చూడు.", "సంక్రాంతి శుభాకాంక్షలు!"],
+      "ఉత్తరాంధ్ర (శ్రీకాకుళం) యాస": ["చూడు బాబూ, తెల్లారేసరికి ఊరంతా ఎట్టా ఉందో.", "మన ఊరి పండుగ గొప్పదే కదా.", "శుభాకాంక్షలు."],
+      "బాపు-రమణ శైలి తెలుగు": ["ఉదయపు ఎండలో ముగ్గుల అందం చూడు.", "చిన్న నవ్వులో పెద్ద కథ దాగుంది.", "కలల ఫ్రేమ్ సిద్ధమైంది."]
+    };
+
+    const PROP_FLOW = [
+      { framing: "WS", angle: "Eye-level", move: "Pull Back", subjects: 2, action: "ముగ్గు పూర్తి చేస్తూ గొబ్బెమ్మలు పెడుతున్న దృశ్యం", propHint: "muggu deepam" },
+      { framing: "MCU", angle: "Eye-level", move: "Dolly In", subjects: 2, action: "గాలిపటం ఎగరేస్తూ నవ్వుకుంటున్న సంభాషణ", propHint: "gaalipatam" },
+      { framing: "MS", angle: "Low angle", move: "Pan Right", subjects: 2, action: "అరిసెలు / పిండి వంటలు పంచుకుంటూ ఎద్దుల పూజ", propHint: "ariselu oxen" },
+      { framing: "WS", angle: "Static", move: "Clean Frame", subjects: 1, action: "చివరి బ్యానర్ / శుభాకాంక్షల ఫ్రేమ్ (top safe space)", propHint: "banner deepam" }
+    ];
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function setStatus(msg) { document.getElementById("status").textContent = msg; }
+
+    function loadSankrantiPreset() {
+      document.getElementById("title").value = "సంక్రాంతి 30s ప్రోమో — ముగ్గు, గాలిపటం & బ్యానర్";
+      document.getElementById("concept").value = "6s ముగ్గు గొబ్బెమ్మలు, 6s గాలిపటం, 6s అరిసెలు ఎద్దులు, 7s శుభాకాంక్షల బ్యానర్";
+      generateStudio();
+    }
+
+    function generateStudio() {
+      const title = document.getElementById("title").value.trim() || "RekhaFrame Script";
+      const concept = document.getElementById("concept").value.trim();
+      const dialect = document.getElementById("dialect").value;
+      const sceneCount = Number(document.getElementById("sceneCount").value);
+      const shotsPerScene = Number(document.getElementById("shotsPerScene").value);
+      const charLock = document.getElementById("charLock").value.trim();
+      const targetModel = document.getElementById("targetModel").value;
+      const lines = DIALECT_SAMPLES[dialect] || DIALECT_SAMPLES["ప్రామాణిక తెలుగు"];
+
+      const scenes = [];
+      let idx = 0;
+      for (let s = 1; s <= sceneCount; s++) {
+        const shots = [];
+        for (let k = 0; k < shotsPerScene; k++) {
+          const bp = PROP_FLOW[idx % PROP_FLOW.length];
+          const shotNo = `${s}${String.fromCharCode(65 + k)}`;
+          shots.push({
+            shot_no: shotNo,
+            framing: bp.framing,
+            camera_angle: bp.angle,
+            camera_movement: bp.move,
+            subject_count: bp.subjects,
+            action_te: `${bp.action} (${bp.propHint})`,
+            dialogue_te: lines[idx % lines.length],
+            video_prompt_text: `${bp.framing}, ${bp.angle}, ${bp.move}, ${bp.action}, ${charLock}, ${targetModel} style`
+          });
+          idx++;
+        }
+        scenes.push({ scene_no: s, location_time_te: `సీన్ ${s} — ఉదయం / పండుగ`, shots });
+      }
+
+      studioData = { app: "RekhaFrame", title_te: title, dialect, concept_te: concept, target_model: targetModel, character_lock: charLock, scenes };
+      renderSheet();
+      syncJsonPreview();
+      setStatus("RekhaFrame Live Prop Sketch & Editable Sheet సిద్ధమైంది!");
+    }
+
+    function svgSketch(shot, si, ki) {
+      const f = (shot.framing || "MS").toUpperCase();
+      const count = Math.min(Math.max(Number(shot.subject_count || 1), 1), 3);
+      const text = `${shot.action_te || ""} ${shot.dialogue_te || ""} ${studioData?.concept_te || ""}`.toLowerCase();
+
+      const hasMuggu = /ముగ్గు|muggu|rangoli|గొబ్బెమ్మ|gobbemmalu/.test(text);
+      const hasDeepam = /దీపం|ప్రమిద|deepam|lamp|diya/.test(text);
+      const hasKite = /గాలిపటం|పతంగి|kite|gaalipatam/.test(text);
+      const hasSweets = /అరిసెలు|పిండి|ariselu|sweets/.test(text);
+      const hasOxen = /ఎద్దు|రైతు|ox|oxen|bull/.test(text);
+      const hasBanner = /బ్యానర్|banner|శుభాకాంక్షలు|promo|title/.test(text);
+
+      const xs = count === 1 ? [130] : count === 2 ? [94, 166] : [64, 130, 196];
+      const figs = xs.map(x => `
+        <circle cx="${x}" cy="76" r="10.5" fill="none" stroke="#241912" stroke-width="2"/>
+        <path d="M ${x-14} 92 Q ${x} 85 ${x+14} 92 L ${x+18} 118 L ${x-18} 118 Z" fill="none" stroke="#241912" stroke-width="1.7"/>
+      `).join("");
+
+      let propsSvg = "";
+      if (hasBanner) propsSvg += `<rect x="44" y="12" width="172" height="20" rx="3" fill="#fbf5e8" stroke="#9e2a1c" stroke-width="1.5" stroke-dasharray="4,2"/><text x="130" y="25" text-anchor="middle" font-size="9" fill="#9e2a1c" font-weight="700">BANNER SAFE SPACE</text>`;
+      if (hasKite) propsSvg += `<polygon points="214,34 228,46 214,58 200,46" fill="none" stroke="#9e2a1c" stroke-width="1.7"/><path d="M 214 58 Q 222 72 212 86" fill="none" stroke="#6c5949" stroke-width="1.2"/>`;
+      if (hasMuggu) propsSvg += `<polygon points="130,119 164,127 130,135 96,127" fill="none" stroke="#9e2a1c" stroke-width="1.4" stroke-dasharray="3,2"/><circle cx="130" cy="127" r="4" fill="none" stroke="#241912" stroke-width="1.4"/>`;
+      if (hasDeepam) propsSvg += `<path d="M 30 120 Q 42 132 54 120 Z" fill="none" stroke="#241912" stroke-width="1.6"/><path d="M 42 119 Q 38 110 42 104 Q 46 110 42 119 Z" fill="none" stroke="#9e2a1c" stroke-width="1.5"/>`;
+      if (hasSweets) propsSvg += `<ellipse cx="215" cy="122" rx="18" ry="6" fill="none" stroke="#241912" stroke-width="1.5"/><circle cx="209" cy="119" r="4" fill="none" stroke="#241912" stroke-width="1.2"/>`;
+      if (hasOxen) propsSvg += `<path d="M 22 104 Q 18 95 26 92 M 38 104 Q 42 95 34 92" fill="none" stroke="#241912" stroke-width="1.6"/><rect x="20" y="104" width="22" height="14" rx="3" fill="none" stroke="#241912" stroke-width="1.5"/>`;
+
+      const detected = [hasBanner && "Banner", hasKite && "Gaalipatam", hasMuggu && "Muggu", hasDeepam && "Deepam", hasSweets && "Ariselu", hasOxen && "Oxen"].filter(Boolean);
+
+      return `
+        <div class="frame-card" id="frame_${si}_${ki}">
+          <svg viewBox="0 0 260 144" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="248" height="132" rx="4" fill="#fffdf7" stroke="#241912" stroke-width="2"/>
+            <line x1="89" y1="6" x2="89" y2="138" stroke="#cbb592" stroke-dasharray="3,3"/>
+            <line x1="172" y1="6" x2="172" y2="138" stroke="#cbb592" stroke-dasharray="3,3"/>
+            <line x1="6" y1="118" x2="254" y2="118" stroke="#7d6447" stroke-dasharray="5,3"/>
+            ${figs}
+            ${propsSvg}
+            <text x="14" y="22" font-size="11" fill="#9e2a1c" font-weight="800">${esc(f)}</text>
+            <path d="M 226 128 L 244 128" stroke="#9e2a1c" stroke-width="2"/>
+            <polygon points="244,125 250,128 244,131" fill="#9e2a1c"/>
+          </svg>
+          <div class="frame-meta">
+            <span>${esc(shot.camera_angle)}</span>
+            <span>${esc(detected.length ? detected.join(" • ") : shot.camera_movement)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSheet() {
+      const card = document.getElementById("sheetCard");
+      card.classList.remove("hidden");
+      const d = studioData;
+
+      const html = (d.scenes || []).map((sc, si) => `
+        <div class="scene-banner">
+          <strong>సీన్ ${esc(sc.scene_no)} — ${esc(sc.location_time_te)}</strong>
+          <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:transparent;">${esc(d.dialect || "")}</span>
+        </div>
+        ${(sc.shots || []).map((sh, ki) => `
+          <div class="shot-card">
+            ${svgSketch(sh, si, ki)}
+            <div>
+              <div class="badge-row">
+                <span class="badge">షాట్ ${esc(sh.shot_no)}</span>
+                <span class="badge">${esc(sh.framing)}</span>
+                <span class="badge">${esc(sh.camera_movement)}</span>
+              </div>
+              <label>యాక్షన్ &amp; ప్రాప్స్ (Live Sketch Update)</label>
+              <textarea class="edit-area" oninput="updateField(${si},${ki},'action_te',this.value)">${esc(sh.action_te)}</textarea>
+              <label>సంభాషణ (Editable)</label>
+              <input type="text" value="${esc(sh.dialogue_te)}" oninput="updateField(${si},${ki},'dialogue_te',this.value)" />
+              <label>వీడియో ప్రాంప్ట్ — సాదా టెక్స్ట్ (Editable)</label>
+              <textarea class="prompt-area" oninput="updateField(${si},${ki},'video_prompt_text',this.value)">${esc(sh.video_prompt_text)}</textarea>
+              <div class="btn-row">
+                <button class="btn btn-gold" onclick="copyPrompt(${si},${ki})">Copy Text Prompt</button>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      `).join("");
+
+      card.innerHTML = `<div class="section-head"><div><h2>${esc(d.title_te)}</h2><small style="color:var(--muted);">${esc(d.concept_te)}</small></div></div>${html}`;
+    }
+
+    function updateField(si, ki, key, val) {
+      const shot = studioData?.scenes?.[si]?.shots?.[ki];
+      if (!shot) return;
+      shot[key] = val;
+      const frameEl = document.getElementById(`frame_${si}_${ki}`);
+      if (frameEl) frameEl.outerHTML = svgSketch(shot, si, ki);
+      syncJsonPreview();
+    }
+
+    function copyPrompt(si, ki) {
+      const txt = studioData?.scenes?.[si]?.shots?.[ki]?.video_prompt_text || "";
+      navigator.clipboard.writeText(txt).then(() => setStatus("టెక్స్ట్ ప్రాంప్ట్ కాపీ అయింది!"));
+    }
+
+    function syncJsonPreview() {
+      document.getElementById("jsonPanel").classList.remove("hidden");
+      document.getElementById("jsonPre").textContent = JSON.stringify(studioData, null, 2);
+    }
+
+    function syncAndCopyJson() {
+      syncJsonPreview();
+      navigator.clipboard.writeText(JSON.stringify(studioData, null, 2)).then(() => setStatus("JSON అప్‌డేట్ చేసి కాపీ చేశాము!"));
+    }
+
+    function downloadJson() {
+      if (!studioData) return;
+      const blob = new Blob([JSON.stringify(studioData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rekhaframe-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
