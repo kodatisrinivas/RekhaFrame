@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RekhaFrame — Story, Characters &amp; Shot Studio</title>
+  <title>RekhaFrame — Story, Sketch &amp; Shot Studio</title>
   <style>
     :root {
       --bg-dark: #15110e;
@@ -28,7 +28,7 @@
       padding: 16px;
       min-height: 100vh;
     }
-    .wrap { max-width: 1160px; margin: 0 auto; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
     .topbar {
       position: sticky; top: 10px; z-index: 20;
       background: linear-gradient(135deg, #fffaf0 0%, #f3e6cc 100%);
@@ -80,9 +80,9 @@
     .status { margin-top: 10px; font-size: 0.86rem; font-weight: 700; color: var(--emerald); min-height: 20px; }
     .error-text { color: var(--crimson); }
     .hidden { display: none; }
-    .story-box {
+    .story-editor {
       background: #fffdf8; border: 1.4px solid var(--border); border-radius: 14px;
-      padding: 16px; line-height: 1.85; font-size: 0.98rem; min-height: 120px; white-space: pre-line;
+      padding: 16px; line-height: 1.85; font-size: 0.98rem; min-height: 170px;
     }
     .scene-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
     .scene-tab {
@@ -100,16 +100,16 @@
     }
     .scene-meta { font-size: 0.84rem; color: #f5dfb8; margin-top: 4px; }
     .shot-card {
-      display: grid; grid-template-columns: 310px 1fr; gap: 16px;
+      display: grid; grid-template-columns: 340px 1fr; gap: 16px;
       background: #fffdf8; border: 1.4px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px;
     }
-    @media (max-width: 820px) { .shot-card { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .shot-card { grid-template-columns: 1fr; } }
     .frame-card {
       background: linear-gradient(180deg, #fbf4e4 0%, #f1e3c6 100%);
       border: 1.5px solid #8f7452; border-radius: 12px; padding: 10px;
     }
     .frame-meta {
-      margin-top: 8px; font-size: 0.76rem; color: var(--muted);
+      margin-top: 8px; font-size: 0.78rem; color: var(--muted);
       display: flex; justify-content: space-between; gap: 6px; font-weight: 700; flex-wrap: wrap;
     }
     .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
@@ -117,10 +117,10 @@
       background: var(--paper-soft); border: 1px solid var(--border); border-radius: 8px;
       padding: 3px 9px; font-size: 0.76rem; font-weight: 700; color: var(--ink);
     }
-    .edit-area { min-height: 58px; font-size: 0.89rem; }
+    .edit-area { min-height: 58px; font-size: 0.9rem; }
     .prompt-area {
       background: #1d1612; color: #ffe7b3; border-color: #5c4632;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; min-height: 146px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; min-height: 112px;
     }
     .ai-box {
       background: #f8efdd; border: 1.4px dashed var(--gold); border-radius: 12px; padding: 12px; margin-top: 12px;
@@ -142,7 +142,7 @@
         <div class="seal">RF</div>
         <div>
           <h1>RekhaFrame Studio</h1>
-          <small>Character-Driven Story &amp; Dialogue Soul • Add/Delete Scenes &amp; Frames • Prompts</small>
+          <small>1. Story &amp; Dialogues → 2. Lock Story → 3. Scenes, Prop Sketches &amp; English Prompts</small>
         </div>
       </div>
       <div class="btn-row" style="margin:0;">
@@ -153,8 +153,8 @@
 
     <section class="card input-card">
       <div class="section-head">
-        <h2>1. Story Soul — Title, Genre, Characters &amp; Line</h2>
-        <span class="pill">AI API or Zero-Cost Bridge</span>
+        <h2>1. Story Seed (Title, Genre, Characters &amp; One Line)</h2>
+        <span class="pill">Story First</span>
       </div>
 
       <div class="grid-2">
@@ -163,13 +163,13 @@
           <input id="title" type="text" placeholder="Enter title" />
         </div>
         <div>
-          <label for="characters">Characters (comma-separated names &amp; roles)</label>
-          <input id="characters" type="text" placeholder="e.g. Ravi (Father), Lakshmi (Mother), Arjun (Son)" />
+          <label for="characters">Characters (comma-separated)</label>
+          <input id="characters" type="text" placeholder="e.g. Raju, Sita, Karthik" />
         </div>
       </div>
 
-      <label for="storyLine">Story Line</label>
-      <textarea id="storyLine" placeholder="Enter your core story idea"></textarea>
+      <label for="storyLine">Story Line (One Line)</label>
+      <textarea id="storyLine" placeholder="Enter your one-line story idea"></textarea>
 
       <div class="grid-4">
         <div>
@@ -206,10 +206,10 @@
           </select>
         </div>
         <div>
-          <label for="templateMode">Prompt Model</label>
+          <label for="templateMode">Prompt Format</label>
           <select id="templateMode" onchange="rebuildPromptsOnly()">
-            <option value="seedance">SeeDance 2.5 Template</option>
-            <option value="multicam">Multi-Camera Sequence</option>
+            <option value="seedance">SeeDance 2.5 Prompt</option>
+            <option value="multicam">Multi-Camera Prompt</option>
           </select>
         </div>
       </div>
@@ -218,40 +218,43 @@
         <div class="grid-2">
           <div>
             <label for="apiKey" style="margin-top:0;">Optional: Gemini API Key (saved locally)</label>
-            <input id="apiKey" type="password" placeholder="Paste Gemini API key for full AI story + dialogues" onchange="saveApiKey()" />
+            <input id="apiKey" type="password" placeholder="Paste Gemini API key for deep AI story & dialogues" onchange="saveApiKey()" />
           </div>
           <div>
             <label style="margin-top:0;">Zero API Cost Bridge</label>
             <div class="btn-row" style="margin-top:0;">
-              <button class="btn btn-gold" onclick="copyStoryWriterPrompt()">Copy Story-Writer Prompt</button>
+              <button class="btn btn-gold" onclick="copyStoryWriterPrompt()">Copy Story Prompt</button>
               <button class="btn btn-dark" onclick="toggleImportBox()">Paste AI JSON</button>
             </div>
           </div>
         </div>
         <div id="importBox" class="hidden" style="margin-top:10px;">
-          <label for="importJson">Paste AI JSON output</label>
+          <label for="importJson">Paste AI JSON response</label>
           <textarea id="importJson" placeholder='{"developed_story":"...","scenes":[...]}'></textarea>
           <div class="btn-row">
-            <button class="btn btn-emerald" onclick="importAiResult()">Load AI Story &amp; Scenes</button>
+            <button class="btn btn-emerald" onclick="importAiResult()">Load Story &amp; Scenes</button>
           </div>
         </div>
       </div>
 
       <div class="btn-row">
-        <button class="btn btn-primary" style="flex:1;" onclick="generateStudio()">Develop Story with Characters &amp; Dialogues</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="developStoryOnly()">Develop Story &amp; Dialogues</button>
       </div>
       <div id="status" class="status"></div>
     </section>
 
     <section id="storyCard" class="card hidden">
       <div class="section-head">
-        <h2>2. Developed Story &amp; Character Dialogues</h2>
-        <span class="pill" id="breakdownSummary">0 Scenes • 0 Shots</span>
+        <h2>2. Story Development Box (Edit &amp; Refine Before Scenes)</h2>
+        <span class="pill" id="storyStatePill">Draft</span>
       </div>
-      <div id="storyText" class="story-box" contenteditable="true" oninput="syncStoryFromScreen()"></div>
+      <textarea id="storyEditor" class="story-editor" oninput="syncStoryEdit()"></textarea>
       <div class="btn-row">
-        <button class="btn btn-emerald" onclick="addScene()">+ Add Scene</button>
-        <button class="btn btn-danger" onclick="deleteActiveScene()">Delete Current Scene</button>
+        <button class="btn btn-gold" onclick="refineStory('expand')">+ Expand Story</button>
+        <button class="btn btn-gold" onclick="refineStory('comedy')">+ Comedy Twist</button>
+        <button class="btn btn-gold" onclick="refineStory('emotion')">+ Deeper Emotion</button>
+        <button class="btn btn-dark" onclick="refineStory('dialogues')">+ Sharpen Dialogues</button>
+        <button class="btn btn-emerald" onclick="lockStoryAndBuildScenes()">Story Ready → Build Scenes &amp; Sketches</button>
       </div>
     </section>
 
@@ -294,55 +297,10 @@
     function toggleImportBox() {
       document.getElementById("importBox").classList.toggle("hidden");
     }
-
     function parseCharacters(raw) {
       const list = (raw || "").split(",").map(s => s.trim()).filter(Boolean);
       return list.length ? list : ["Lead A", "Lead B"];
     }
-
-    function buildWriterPrompt(meta) {
-      return `You are a master screenwriter. Write a character-driven ${meta.genre} story in ${meta.language} (${meta.dialect}) with rich narrative prose, distinct character voices, and natural spoken dialogues.
-
-Title: ${meta.title}
-Characters: ${meta.characters.join(", ")}
-Story Line: ${meta.story_line}
-
-Return ONLY valid JSON (no markdown fences):
-{
-  "developed_story": "Multi-paragraph story with character interactions and inline dialogues in ${meta.language}",
-  "scenes": [
-    {
-      "scene_no": 1,
-      "scene_title": "Scene title",
-      "location": "Location & time",
-      "mood": "Mood & lighting",
-      "summary": "Scene beat summary",
-      "shots": [
-        {
-          "shot_no": 1,
-          "speaker": "${meta.characters[0]}",
-          "framing": "WS | MS | MCU | CU | OTS",
-          "camera_angle": "Eye-level | Low | High",
-          "camera_movement": "Pull Back | Dolly In | Pan Right | Static",
-          "subject_count": 2,
-          "action": "Visual action",
-          "dialogue": "Character dialogue line"
-        }
-      ]
-    }
-  ]
-}`;
-    }
-
-    function copyStoryWriterPrompt() {
-      const meta = readMeta();
-      if (!meta.title || !meta.story_line) return setStatus("Enter Title and Story Line first.", true);
-      navigator.clipboard.writeText(buildWriterPrompt(meta)).then(() => {
-        document.getElementById("importBox").classList.remove("hidden");
-        setStatus("Story-Writer prompt copied. Paste into Gemini/ChatGPT and load the JSON result.");
-      });
-    }
-
     function readMeta() {
       return {
         title: document.getElementById("title").value.trim(),
@@ -355,84 +313,236 @@ Return ONLY valid JSON (no markdown fences):
       };
     }
 
-    function buildOfflineCharacterDraft(meta) {
-      const [c1, c2] = [meta.characters[0], meta.characters[1] || meta.characters[0]];
-      const isTe = meta.language.startsWith("Telugu") || meta.language.startsWith("Bilingual");
+    function buildWriterPrompt(meta) {
+      return `You are a screenwriter. Develop a ${meta.genre} story in ${meta.language} (${meta.dialect}) with rich character interactions, dialogues, scenes, and shots.
+Title: ${meta.title}
+Characters: ${meta.characters.join(", ")}
+Story Line: ${meta.story_line}
 
-      const story = isTe
-        ? [
-            `"${meta.title}" (${meta.genre} — ${meta.dialect}) కథ ${c1} మరియు ${c2} చుట్టూ తిరుగుతుంది. "${meta.story_line}" అనే ఆలోచనతో మొదలయ్యే ఈ కథలో తొలి దశలో ఇద్దరి మధ్య చిన్న వాదన/సరదా మొదలవుతుంది.`,
-            `${c1}: "ఇప్పుడు ఆలోచించే సమయం కాదు, అసలు విషయం చెప్పు."`,
-            `${c2}: "నీకు అర్థమవుతుందా? ఈ పరిస్థితిలో మనమే నిలబడాలి."`,
-            `చివరికి పరిస్థితి మలుపు తిరిగి, ${meta.genre} శైలిలో ఒక బలమైన ముగింపుతో కథ నిలుస్తుంది.`
-          ].join("\n\n")
-        : [
-            `"${meta.title}" (${meta.genre}, ${meta.dialect}) centers on ${c1} and ${c2}, sparked by "${meta.story_line}".`,
-            `${c1}: "We can't keep dancing around it—say what you actually mean."`,
-            `${c2}: "You think I don't see the stakes? If we move now, we own the turn."`,
-            `By the final beat, the dynamic shifts and lands on an earned ${meta.genre.toLowerCase()} payoff.`
-          ].join("\n\n");
-
-      const scenes = [
+Return ONLY valid JSON (no markdown fences):
+{
+  "developed_story": "Full story with dialogues",
+  "scenes": [
+    {
+      "scene_no": 1,
+      "scene_title": "Scene title",
+      "location": "Location & time",
+      "mood": "Mood",
+      "summary": "Scene summary",
+      "shots": [
         {
-          scene_no: 1,
-          scene_title: isTe ? "ప్రారంభం & పరిచయం" : "Setup & Hook",
-          location: "Main Setting — Day",
-          mood: meta.genre,
-          summary: meta.story_line,
-          shots: [
-            { speaker: c1, framing: "WS", camera_angle: "Eye-level", camera_movement: "Pull Back", subject_count: 2, action: `${c1} and ${c2} enter the frame`, dialogue: isTe ? `${c1}: "ఇది మొదలైంది చూడు."` : `${c1}: "Look how it starts."` },
-            { speaker: c2, framing: "MCU", camera_angle: "Eye-level", camera_movement: "Dolly In", subject_count: 1, action: `${c2} reacts to ${meta.story_line}`, dialogue: isTe ? `${c2}: "నిజంగానేనా?"` : `${c2}: "Are you serious?"` }
-          ]
-        },
-        {
-          scene_no: 2,
-          scene_title: isTe ? "సంఘర్షణ / మలుపు" : "Turn & Exchange",
-          location: "Interior — Focused Light",
-          mood: "Tense / Charged",
-          summary: "Characters confront the core issue.",
-          shots: [
-            { speaker: c1, framing: "OTS", camera_angle: "Eye-level", camera_movement: "Slow Push In", subject_count: 2, action: `${c1} presses ${c2} for an answer`, dialogue: isTe ? `${c1}: "ఇక దాచకు."` : `${c1}: "No more hiding."` },
-            { speaker: c2, framing: "CU", camera_angle: "Slightly Low", camera_movement: "Static", subject_count: 1, action: `${c2} holds a decisive expression`, dialogue: isTe ? `${c2}: "సరే, ఇప్పుడే చూద్దాం."` : `${c2}: "Fine—let's do it."` }
-          ]
+          "shot_no": 1,
+          "speaker": "${meta.characters[0]}",
+          "framing": "WS | MS | MCU | CU | OTS",
+          "camera_angle": "Eye-level | Low | High",
+          "camera_movement": "Pull Back | Dolly In | Pan Right | Static",
+          "subject_count": 2,
+          "action": "Visual action with props",
+          "dialogue": "Character dialogue"
         }
-      ];
-      return { developed_story: story, scenes };
+      ]
+    }
+  ]
+}`;
     }
 
-    async function generateStudio() {
+    function copyStoryWriterPrompt() {
+      const meta = readMeta();
+      if (!meta.title || !meta.story_line) return setStatus("Enter Title and Story Line first.", true);
+      navigator.clipboard.writeText(buildWriterPrompt(meta)).then(() => {
+        document.getElementById("importBox").classList.remove("hidden");
+        setStatus("Story prompt copied. Paste into Gemini/ChatGPT and load JSON.");
+      });
+    }
+
+    function buildLocalStory(meta) {
+      const [c1, c2] = [meta.characters[0], meta.characters[1] || meta.characters[0]];
+      const isTe = meta.language.startsWith("Telugu") || meta.language.startsWith("Bilingual");
+      if (isTe) {
+        return [
+          `"${meta.title}" (${meta.genre} • ${meta.dialect}) కథ ${c1} మరియు ${c2} చుట్టూ సాగుతుంది. "${meta.story_line}" అనే ఆలోచనతో మొదలైన ఈ కథలో మొదటి దశలో ఇద్దరి మధ్య ఆసక్తికరమైన సంభాషణ మొదలవుతుంది.`,
+          `${c1}: "ఇప్పుడే అసలు విషయం తేల్చుకుందాం, ఆలస్యం వద్దు."`,
+          `${c2}: "నీకు అర్థమవుతుందా? ఈ టైమ్‌లో మనమే ముందడుగు వేయాలి."`,
+          `చివరికి పరిస్థితి మలుపు తిరిగి, ${meta.genre} టోన్‌లో స్పష్టమైన ముగింపుతో కథ నిలుస్తుంది.`
+        ].join("\n\n");
+      }
+      return [
+        `"${meta.title}" (${meta.genre} • ${meta.dialect}) follows ${c1} and ${c2} around "${meta.story_line}".`,
+        `${c1}: "Let's settle this right now—no more excuses."`,
+        `${c2}: "You think I don't see it? If we move now, we change the outcome."`,
+        `The sequence builds to a decisive ${meta.genre.toLowerCase()} turn and holds a clean final beat.`
+      ].join("\n\n");
+    }
+
+    async function developStoryOnly() {
       const meta = readMeta();
       if (!meta.title || !meta.story_line) return setStatus("Enter Title and Story Line.", true);
 
       const apiKey = document.getElementById("apiKey").value.trim();
-      if (!apiKey) {
-        const draft = buildOfflineCharacterDraft(meta);
-        applyParsedStory(draft, meta);
-        setStatus("Drafted character story & dialogues locally. Add a Gemini API key or paste AI JSON for deeper prose.");
-        return;
+      let developed = buildLocalStory(meta);
+      let importedScenes = null;
+
+      if (apiKey) {
+        setStatus("Developing story & dialogues with Gemini...");
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: buildWriterPrompt(meta) }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          if (!res.ok) throw new Error(`API error (${res.status})`);
+          const json = await res.json();
+          const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+          developed = parsed.developed_story || developed;
+          importedScenes = parsed.scenes || null;
+        } catch (err) {
+          setStatus(`API fallback (${err.message}); local story draft ready to edit.`, true);
+        }
       }
 
-      setStatus("Developing character story & dialogues with Gemini...");
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: buildWriterPrompt(meta) }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-        if (!res.ok) throw new Error(`API error (${res.status})`);
-        const json = await res.json();
-        const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
-        applyParsedStory(parsed, meta);
-        setStatus("AI character story, scenes, and dialogues generated.");
-      } catch (err) {
-        const draft = buildOfflineCharacterDraft(meta);
-        applyParsedStory(draft, meta);
-        setStatus(`API unavailable (${err.message}); loaded local character draft instead.`, true);
+      studioData = {
+        app: "RekhaFrame",
+        ...meta,
+        story_locked: false,
+        developed_story: developed,
+        pending_scenes: importedScenes,
+        scenes: []
+      };
+
+      document.getElementById("storyCard").classList.remove("hidden");
+      document.getElementById("storyEditor").value = developed;
+      document.getElementById("storyStatePill").textContent = "Draft — Edit or Refine";
+      document.getElementById("sheetCard").classList.add("hidden");
+      if (jsonOpen) syncJsonPre();
+      setStatus("Story developed! Edit/refine it above, then click 'Story Ready → Build Scenes & Sketches'.");
+    }
+
+    function refineStory(mode) {
+      if (!studioData) return;
+      const [c1, c2] = [studioData.characters[0], studioData.characters[1] || studioData.characters[0]];
+      const isTe = studioData.language.startsWith("Telugu") || studioData.language.startsWith("Bilingual");
+      const additions = {
+        expand: isTe
+          ? `\n\nఅదనపు మలుపు: పక్క గదిలో ఉన్న వస్తువు/సూచన చూసి ${c1} ఆగిపోతాడు. ${c2} కళ్లతోనే సమాధానం ఇస్తాడు.`
+          : `\n\nExpansion: A subtle prop in the background catches ${c1}'s eye; ${c2} answers without saying a word.`,
+        comedy: isTe
+          ? `\n\nకామెడీ ట్విస్ట్: సీరియస్ మూడ్ మధ్యలో ${c2} చేసే చిన్న పొరపాటుతో అందరూ నవ్వుకుంటారు.`
+          : `\n\nComedy Twist: Right as tension peaks, ${c2}'s timing misfires and flips the room into laughter.`,
+        emotion: isTe
+          ? `\n\nభావోద్వేగం: ${c1} గొంతు వణుకుతుంది — "ఇన్నాళ్లు దాచిన మాట ఇదే."`
+          : `\n\nEmotion: ${c1}'s voice drops—"This is the part I kept from you all along."`,
+        dialogues: isTe
+          ? `\n\nడైలాగ్ పదును:\n${c1}: "మాటలు కాదు, చేతలు చూపించు."\n${c2}: "చూస్తూ ఉండు, ఇప్పుడే మొదలైంది."`
+          : `\n\nDialogue Polish:\n${c1}: "Skip the speech—show me the move."\n${c2}: "Watch closely; it starts now."`
+      };
+      studioData.developed_story = (document.getElementById("storyEditor").value + (additions[mode] || "")).trim();
+      document.getElementById("storyEditor").value = studioData.developed_story;
+      if (jsonOpen) syncJsonPre();
+      setStatus("Story refined.");
+    }
+
+    function syncStoryEdit() {
+      if (!studioData) return;
+      studioData.developed_story = document.getElementById("storyEditor").value;
+      if (jsonOpen) syncJsonPre();
+    }
+
+    function lockStoryAndBuildScenes() {
+      if (!studioData) return;
+      syncStoryEdit();
+      studioData.story_locked = true;
+      studioData.template_mode = document.getElementById("templateMode").value;
+      document.getElementById("storyStatePill").textContent = "Locked ✓";
+
+      if (studioData.pending_scenes && studioData.pending_scenes.length) {
+        studioData.scenes = normalizeScenes(studioData.pending_scenes);
+        studioData.pending_scenes = null;
+      } else {
+        studioData.scenes = buildScenesFromStoryText(studioData.developed_story);
       }
+
+      activeSceneIndex = 0;
+      renumberAllShots();
+      renderSheet();
+      if (jsonOpen) syncJsonPre();
+      setStatus(`Story locked! Built ${studioData.scenes.length} scenes with sketches & English prompts.`);
+    }
+
+    function normalizeScenes(rawScenes) {
+      const cams = ["CAMERA A", "CAMERA B", "CAMERA C", "CAMERA D"];
+      return rawScenes.map((sc, si) => ({
+        scene_no: si + 1,
+        scene_title: sc.scene_title || `Scene ${si + 1}`,
+        location: sc.location || "Primary Location",
+        mood: sc.mood || studioData.genre,
+        summary: sc.summary || "",
+        shots: (sc.shots || []).map((sh, ki) => ({
+          shot_no: ki + 1,
+          camera_label: cams[ki % cams.length],
+          speaker: sh.speaker || studioData.characters[ki % studioData.characters.length],
+          framing: sh.framing || "MS",
+          camera_angle: sh.camera_angle || "Eye-level",
+          camera_movement: sh.camera_movement || "Dolly In",
+          subject_count: sh.subject_count || 2,
+          action: sh.action || "",
+          dialogue: sh.dialogue || "",
+          prompt: ""
+        }))
+      }));
+    }
+
+    function buildScenesFromStoryText(storyText) {
+      const paragraphs = storyText.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const chunks = paragraphs.length >= 2 ? paragraphs : [storyText];
+      const cams = ["CAMERA A", "CAMERA B", "CAMERA C", "CAMERA D"];
+      const framings = ["WS", "MCU", "OTS", "CU"];
+      const angles = ["Eye-level", "Slightly Low", "Over-Shoulder", "Eye-level"];
+      const moves = ["Pull Back", "Dolly In", "Pan Right", "Slow Push In"];
+
+      return chunks.map((part, si) => {
+        const speakerMatch = part.match(/^([A-Za-z\u0c00-\u0c7f\s]{1,20}):\s*"?(.+?)"?$/);
+        const speaker = speakerMatch ? speakerMatch[1].trim() : studioData.characters[si % studioData.characters.length];
+        const dialogue = speakerMatch ? speakerMatch[2].trim() : part;
+        const shot2Speaker = studioData.characters[(si + 1) % studioData.characters.length];
+
+        return {
+          scene_no: si + 1,
+          scene_title: `Scene ${si + 1}`,
+          location: si === 0 ? "Establishing Set — Day" : si === chunks.length - 1 ? "Final Set — Golden Light" : "Interior Set — Focused Light",
+          mood: studioData.genre,
+          summary: part,
+          shots: [
+            {
+              shot_no: 1,
+              camera_label: cams[0],
+              speaker,
+              framing: framings[si % framings.length],
+              camera_angle: angles[si % angles.length],
+              camera_movement: moves[si % moves.length],
+              subject_count: 2,
+              action: `${speaker} leads the beat: ${part}`,
+              dialogue,
+              prompt: ""
+            },
+            {
+              shot_no: 2,
+              camera_label: cams[1],
+              speaker: shot2Speaker,
+              framing: "CU",
+              camera_angle: "Eye-level",
+              camera_movement: "Slow Push In",
+              subject_count: 1,
+              action: `${shot2Speaker} reacts to ${speaker} with clear props and framing`,
+              dialogue: "",
+              prompt: ""
+            }
+          ]
+        };
+      });
     }
 
     function importAiResult() {
@@ -441,54 +551,55 @@ Return ONLY valid JSON (no markdown fences):
       if (!raw) return setStatus("Paste AI JSON first.", true);
       try {
         const parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
-        applyParsedStory(parsed, meta);
-        setStatus("AI story & scenes loaded.");
+        studioData = {
+          app: "RekhaFrame",
+          ...meta,
+          story_locked: false,
+          developed_story: parsed.developed_story || meta.story_line,
+          pending_scenes: parsed.scenes || [],
+          scenes: []
+        };
+        document.getElementById("storyCard").classList.remove("hidden");
+        document.getElementById("storyEditor").value = studioData.developed_story;
+        document.getElementById("storyStatePill").textContent = "Imported — Review & Lock";
+        if (jsonOpen) syncJsonPre();
+        setStatus("AI story loaded! Review it and click 'Story Ready → Build Scenes & Sketches'.");
       } catch {
         setStatus("Invalid JSON format.", true);
       }
     }
 
-    function applyParsedStory(parsed, meta) {
-      let counter = 0;
-      const cams = ["CAMERA A", "CAMERA B", "CAMERA C", "CAMERA D"];
-      const scenes = (parsed.scenes || []).map((sc, si) => {
-        const scene = {
-          scene_no: si + 1,
-          scene_title: sc.scene_title || `Scene ${si + 1}`,
-          location: sc.location || "Primary Location",
-          mood: sc.mood || meta.genre,
-          summary: sc.summary || "",
-          shots: []
-        };
-        (sc.shots || []).forEach((sh, ki) => {
-          counter += 1;
-          const shot = {
-            shot_no: counter,
-            camera_label: cams[ki % cams.length],
-            speaker: sh.speaker || meta.characters[ki % meta.characters.length],
-            framing: sh.framing || "MS",
-            camera_angle: sh.camera_angle || "Eye-level",
-            camera_movement: sh.camera_movement || "Dolly In",
-            subject_count: sh.subject_count || 2,
-            action: sh.action || "",
-            dialogue: sh.dialogue || "",
-            prompt: ""
-          };
-          shot.prompt = formatPrompt(shot, scene, meta);
-          scene.shots.push(shot);
-        });
-        return scene;
-      });
+    function detectProps(text) {
+      const t = (text || "").toLowerCase();
+      const props = [];
+      if (/timer|countdown|clock/.test(t)) props.push("timer");
+      if (/cake|blast|confetti|paper/.test(t)) props.push("cake");
+      if (/table|room|door|window|chair/.test(t)) props.push("room");
+      if (/muggu|rangoli|ముగ్గు/.test(t)) props.push("muggu");
+      if (/deepam|lamp|దీపం/.test(t)) props.push("deepam");
+      if (/banner|title|greeting/.test(t)) props.push("banner");
+      return props;
+    }
 
-      studioData = {
-        app: "RekhaFrame",
-        ...meta,
-        developed_story: parsed.developed_story || meta.story_line,
-        scenes
-      };
-      activeSceneIndex = 0;
-      renumberAllShots();
-      renderAll();
+    function buildEnglishPrompt(shot, scene, data) {
+      const code = String(shot.shot_no).padStart(2, "0");
+      const props = detectProps(`${shot.action} ${scene.summary}`);
+      const propNote = props.length ? `Props in frame: ${props.join(", ")}.` : "Props: natural room/set dressing.";
+      const speech = shot.dialogue ? `Dialogue cue: "${shot.dialogue}".` : "No spoken dialogue.";
+
+      if (data.template_mode === "multicam") {
+        return [
+          `Source Video: #[Video1] | SHOT ${code} — ${shot.camera_label} | Scene ${scene.scene_no} (${scene.location})`,
+          `Camera angle: ${shot.camera_angle}. Framing: ${shot.framing}. Camera movement: ${shot.camera_movement}.`,
+          `Action: ${shot.action}. ${propNote} ${speech}`,
+          `Continuity: Preserve cast identity, props, lighting, and clean hard cuts. No morphing or digital zoom.`
+        ].join("\n");
+      }
+      return [
+        `ACTIVE REFERENCES: #[Image1] | @[Character1] | SHOT ${code} [${shot.framing}, ${shot.camera_angle}, ${shot.camera_movement}]`,
+        `Scene: ${scene.scene_title} (${scene.mood}). Action: ${shot.action}. ${propNote} ${speech}`,
+        `End state: Motivated character hold, clean lighting, no subtitles, no watermarks.`
+      ].join("\n");
     }
 
     function renumberAllShots() {
@@ -500,114 +611,62 @@ Return ONLY valid JSON (no markdown fences):
           n += 1;
           sh.shot_no = n;
           sh.camera_label = ["CAMERA A", "CAMERA B", "CAMERA C", "CAMERA D"][ki % 4];
-          sh.prompt = formatPrompt(sh, sc, studioData);
+          sh.prompt = buildEnglishPrompt(sh, sc, studioData);
         });
       });
     }
 
-    function formatPrompt(shot, scene, data) {
-      const code = String(shot.shot_no).padStart(2, "0");
-      const line = shot.dialogue ? `${shot.speaker}: "${shot.dialogue}"` : "No spoken line";
-      if (data.template_mode === "multicam") {
-        return [
-          `Source Video: #[Video1] | Genre: ${data.genre} | Language: ${data.language}`,
-          `SHOT ${code} — ${shot.camera_label} | ${scene.scene_title} (${scene.location})`,
-          `Framing: ${shot.framing} | Angle: ${shot.camera_angle} | Movement: ${shot.camera_movement}`,
-          `Action: ${shot.action}`,
-          `Dialogue: ${line}`,
-          `Rules: Clean hard cut, preserve character identity, spatial continuity.`
-        ].join("\n");
-      }
-      return [
-        `ACTIVE REFERENCES: #[Image1] | @[Character1]`,
-        `SCENE: ${scene.scene_title} | Genre: ${data.genre} | Mood: ${scene.mood}`,
-        `SHOT ${code} — [${shot.framing} / ${shot.camera_movement}]`,
-        `Action: ${shot.action}`,
-        `Dialogue: ${line}`,
-        `End state: Motivated expression hold, clean lighting, no watermarks.`
-      ].join("\n");
-    }
-
     function rebuildPromptsOnly() {
-      if (!studioData) return;
+      if (!studioData || !studioData.scenes.length) return;
       studioData.template_mode = document.getElementById("templateMode").value;
       renumberAllShots();
       renderSheet();
       if (jsonOpen) syncJsonPre();
     }
 
-    function syncStoryFromScreen() {
-      if (!studioData) return;
-      studioData.developed_story = document.getElementById("storyText").innerText.trim();
-      if (jsonOpen) syncJsonPre();
-    }
-
     function addScene() {
       if (!studioData) return;
-      const c1 = studioData.characters?.[0] || "Lead A";
       const nextNo = studioData.scenes.length + 1;
+      const c1 = studioData.characters[0] || "Lead A";
       studioData.scenes.push({
         scene_no: nextNo,
         scene_title: `Scene ${nextNo}`,
-        location: "New Location",
+        location: "New Set",
         mood: studioData.genre,
         summary: "",
         shots: [{
-          shot_no: 1,
-          camera_label: "CAMERA A",
-          speaker: c1,
-          framing: "MS",
-          camera_angle: "Eye-level",
-          camera_movement: "Dolly In",
-          subject_count: 2,
-          action: "",
-          dialogue: "",
-          prompt: ""
+          shot_no: 1, camera_label: "CAMERA A", speaker: c1,
+          framing: "WS", camera_angle: "Eye-level", camera_movement: "Pull Back",
+          subject_count: 2, action: "", dialogue: "", prompt: ""
         }]
       });
       activeSceneIndex = studioData.scenes.length - 1;
       renumberAllShots();
-      renderAll();
-      setStatus(`Added Scene ${nextNo}.`);
+      renderSheet();
+      if (jsonOpen) syncJsonPre();
     }
 
     function deleteActiveScene() {
       if (!studioData || !studioData.scenes.length) return;
-      if (studioData.scenes.length === 1) {
-        studioData.scenes = [];
-        activeSceneIndex = 0;
-        renderSheet();
-        document.getElementById("breakdownSummary").textContent = "0 Scenes • 0 Shots";
-        if (jsonOpen) syncJsonPre();
-        return setStatus("Removed last scene.");
-      }
-      const removedNo = studioData.scenes[activeSceneIndex].scene_no;
       studioData.scenes.splice(activeSceneIndex, 1);
-      activeSceneIndex = Math.min(activeSceneIndex, studioData.scenes.length - 1);
+      activeSceneIndex = Math.max(0, Math.min(activeSceneIndex, studioData.scenes.length - 1));
       renumberAllShots();
-      renderAll();
-      setStatus(`Deleted Scene ${removedNo}.`);
+      renderSheet();
+      if (jsonOpen) syncJsonPre();
     }
 
     function addShotToActiveScene() {
       const sc = studioData?.scenes?.[activeSceneIndex];
       if (!sc) return;
-      const speaker = studioData.characters?.[sc.shots.length % studioData.characters.length] || "Lead";
+      const speaker = studioData.characters[sc.shots.length % studioData.characters.length] || "Lead";
       sc.shots.push({
-        shot_no: 1,
-        camera_label: "CAMERA A",
-        speaker,
-        framing: "MCU",
-        camera_angle: "Eye-level",
-        camera_movement: "Slow Push In",
-        subject_count: 2,
-        action: "",
-        dialogue: "",
-        prompt: ""
+        shot_no: 1, camera_label: "CAMERA A", speaker,
+        framing: "MCU", camera_angle: "Eye-level", camera_movement: "Slow Push In",
+        subject_count: 2, action: "", dialogue: "", prompt: ""
       });
       renumberAllShots();
-      renderAll();
-      setStatus(`Added frame to Scene ${sc.scene_no}.`);
+      renderSheet();
+      if (jsonOpen) syncJsonPre();
     }
 
     function deleteShotFrame(si, ki) {
@@ -615,8 +674,8 @@ Return ONLY valid JSON (no markdown fences):
       if (!sc) return;
       sc.shots.splice(ki, 1);
       renumberAllShots();
-      renderAll();
-      setStatus(`Deleted frame from Scene ${sc.scene_no}.`);
+      renderSheet();
+      if (jsonOpen) syncJsonPre();
     }
 
     function selectScene(si) {
@@ -624,29 +683,39 @@ Return ONLY valid JSON (no markdown fences):
       renderSheet();
     }
 
-    function svgSketch(shot, si, ki) {
+    function svgSketch(shot, scene, si, ki) {
       const f = (shot.framing || "MS").toUpperCase();
       const count = Math.min(Math.max(Number(shot.subject_count || 1), 1), 3);
-      const xs = count === 1 ? [130] : count === 2 ? [94, 166] : [64, 130, 196];
+      const props = detectProps(`${shot.action} ${scene.summary}`);
+      const xs = count === 1 ? [138] : count === 2 ? [98, 178] : [66, 138, 210];
+
       const figs = xs.map(x => `
         <circle cx="${x}" cy="76" r="10.5" fill="none" stroke="#241912" stroke-width="2"/>
         <path d="M ${x-14} 92 Q ${x} 85 ${x+14} 92 L ${x+18} 118 L ${x-18} 118 Z" fill="none" stroke="#241912" stroke-width="1.7"/>
       `).join("");
+
+      let propSvg = `<line x1="8" y1="118" x2="268" y2="118" stroke="#7d6447" stroke-dasharray="5,3"/>`;
+      if (props.includes("banner")) propSvg += `<rect x="58" y="12" width="160" height="18" rx="3" fill="#fbf5e8" stroke="#9e2a1c" stroke-width="1.4" stroke-dasharray="4,2"/><text x="138" y="24" text-anchor="middle" font-size="8.5" fill="#9e2a1c" font-weight="700">SAFE TITLE ZONE</text>`;
+      if (props.includes("timer")) propSvg += `<circle cx="242" cy="24" r="11" fill="none" stroke="#9e2a1c" stroke-width="1.6"/><path d="M 242 18 L 242 24 L 247 27" stroke="#9e2a1c" stroke-width="1.5"/>`;
+      if (props.includes("cake")) propSvg += `<rect x="122" y="106" width="32" height="11" rx="2" fill="none" stroke="#9e2a1c" stroke-width="1.5"/><path d="M 130 106 L 130 100 M 138 106 L 138 99 M 146 106 L 146 100" stroke="#c58b2a" stroke-width="1.5"/>`;
+      if (props.includes("muggu")) propSvg += `<polygon points="138,119 174,127 138,135 102,127" fill="none" stroke="#9e2a1c" stroke-width="1.3" stroke-dasharray="3,2"/>`;
+      if (props.includes("deepam")) propSvg += `<path d="M 24 120 Q 36 131 48 120 Z" fill="none" stroke="#241912" stroke-width="1.5"/><path d="M 36 119 Q 32 110 36 104 Q 40 110 36 119 Z" fill="none" stroke="#9e2a1c" stroke-width="1.4"/>`;
+
       return `
         <div class="frame-card" id="frame_${si}_${ki}">
-          <svg viewBox="0 0 260 144" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="6" width="248" height="132" rx="4" fill="#fffdf7" stroke="#241912" stroke-width="2"/>
-            <line x1="89" y1="6" x2="89" y2="138" stroke="#cbb592" stroke-dasharray="3,3"/>
-            <line x1="172" y1="6" x2="172" y2="138" stroke="#cbb592" stroke-dasharray="3,3"/>
-            <line x1="6" y1="118" x2="254" y2="118" stroke="#7d6447" stroke-dasharray="5,3"/>
+          <svg viewBox="0 0 276 146" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="264" height="134" rx="4" fill="#fffdf7" stroke="#241912" stroke-width="2"/>
+            <line x1="94" y1="6" x2="94" y2="140" stroke="#cbb592" stroke-dasharray="3,3"/>
+            <line x1="182" y1="6" x2="182" y2="140" stroke="#cbb592" stroke-dasharray="3,3"/>
+            ${propSvg}
             ${figs}
             <text x="14" y="22" font-size="11" fill="#9e2a1c" font-weight="800">${esc(f)}</text>
-            <path d="M 226 128 L 244 128" stroke="#9e2a1c" stroke-width="2"/>
-            <polygon points="244,125 250,128 244,131" fill="#9e2a1c"/>
+            <path d="M 232 130 L 254 130" stroke="#9e2a1c" stroke-width="2"/>
+            <polygon points="254,127 261,130 254,133" fill="#9e2a1c"/>
           </svg>
           <div class="frame-meta">
-            <span>${esc(shot.speaker || "")}</span>
-            <span>${esc(shot.camera_movement)}</span>
+            <span>${esc(shot.camera_angle)}</span>
+            <span>${esc(props.length ? props.join(" • ") : shot.camera_movement)}</span>
           </div>
         </div>
       `;
@@ -657,7 +726,7 @@ Return ONLY valid JSON (no markdown fences):
       card.classList.remove("hidden");
       const d = studioData;
       if (!d.scenes.length) {
-        card.innerHTML = `<div class="section-head"><h2>3. Scenes &amp; Frames</h2><button class="btn btn-emerald" onclick="addScene()">+ Add Scene</button></div><p>No scenes left. Click + Add Scene.</p>`;
+        card.innerHTML = `<div class="section-head"><h2>3. Scenes &amp; Frames</h2><button class="btn btn-emerald" onclick="addScene()">+ Add Scene</button></div><p>No scenes. Click + Add Scene.</p>`;
         return;
       }
       const sc = d.scenes[activeSceneIndex] || d.scenes[0];
@@ -670,23 +739,24 @@ Return ONLY valid JSON (no markdown fences):
 
       const shotsHtml = (sc.shots || []).map((sh, ki) => `
         <div class="shot-card">
-          ${svgSketch(sh, activeSceneIndex, ki)}
+          ${svgSketch(sh, sc, activeSceneIndex, ki)}
           <div>
             <div class="badge-row">
               <span class="badge">Shot ${esc(sh.shot_no)}</span>
               <span class="badge">${esc(sh.camera_label)}</span>
               <span class="badge">${esc(sh.framing)}</span>
-              <span class="badge">${esc(sh.speaker || "")}</span>
+              <span class="badge">${esc(sh.camera_angle)}</span>
+              <span class="badge">${esc(sh.camera_movement)}</span>
               <button class="btn btn-danger" style="padding:4px 10px;font-size:0.75rem;margin-left:auto;" onclick="deleteShotFrame(${activeSceneIndex},${ki})">Delete Frame</button>
             </div>
-            <label>Action</label>
+            <label>Shot Description (Action &amp; Props)</label>
             <textarea class="edit-area" oninput="updateShot(${activeSceneIndex},${ki},'action',this.value)">${esc(sh.action)}</textarea>
-            <label>Character Dialogue</label>
+            <label>Dialogue</label>
             <input type="text" value="${esc(sh.dialogue)}" oninput="updateShot(${activeSceneIndex},${ki},'dialogue',this.value)" />
-            <label>Model Prompt</label>
+            <label>English Video Prompt (Copy &amp; Paste)</label>
             <textarea class="prompt-area" oninput="updateShot(${activeSceneIndex},${ki},'prompt',this.value)">${esc(sh.prompt)}</textarea>
             <div class="btn-row">
-              <button class="btn btn-gold" onclick="copyPrompt(${activeSceneIndex},${ki})">Copy Prompt</button>
+              <button class="btn btn-gold" onclick="copyPrompt(${activeSceneIndex},${ki})">Copy English Prompt</button>
             </div>
           </div>
         </div>
@@ -694,8 +764,9 @@ Return ONLY valid JSON (no markdown fences):
 
       card.innerHTML = `
         <div class="section-head">
-          <h2>3. Scene Selector &amp; Frames</h2>
+          <h2>3. Scenes, Prop Sketches &amp; English Prompts</h2>
           <div class="btn-row" style="margin:0;">
+            <button class="btn btn-emerald" onclick="addScene()">+ Add Scene</button>
             <button class="btn btn-gold" onclick="addShotToActiveScene()">+ Add Shot</button>
             <button class="btn btn-danger" onclick="deleteActiveScene()">Delete Scene</button>
           </div>
@@ -713,33 +784,24 @@ Return ONLY valid JSON (no markdown fences):
       `;
     }
 
-    function renderAll() {
-      const totalShots = studioData.scenes.reduce((sum, s) => sum + s.shots.length, 0);
-      document.getElementById("storyCard").classList.remove("hidden");
-      document.getElementById("storyText").textContent = studioData.developed_story;
-      document.getElementById("breakdownSummary").textContent = `${studioData.scenes.length} Scenes • ${totalShots} Shots`;
-      renderSheet();
-      if (jsonOpen) syncJsonPre();
-    }
-
     function updateShot(si, ki, key, val) {
       const sc = studioData?.scenes?.[si];
       const sh = sc?.shots?.[ki];
       if (!sh) return;
       sh[key] = val;
       if (key === "action" || key === "dialogue") {
-        sh.prompt = formatPrompt(sh, sc, studioData);
+        sh.prompt = buildEnglishPrompt(sh, sc, studioData);
         const areas = document.querySelectorAll(".prompt-area");
         if (areas[ki]) areas[ki].value = sh.prompt;
       }
       const frameEl = document.getElementById(`frame_${si}_${ki}`);
-      if (frameEl) frameEl.outerHTML = svgSketch(sh, si, ki);
+      if (frameEl) frameEl.outerHTML = svgSketch(sh, sc, si, ki);
       if (jsonOpen) syncJsonPre();
     }
 
     function copyPrompt(si, ki) {
       const txt = studioData?.scenes?.[si]?.shots?.[ki]?.prompt || "";
-      navigator.clipboard.writeText(txt).then(() => setStatus("Prompt copied."));
+      navigator.clipboard.writeText(txt).then(() => setStatus("English video prompt copied."));
     }
 
     function syncJsonPre() {
