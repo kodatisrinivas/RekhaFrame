@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RekhaFrame — Script &amp; Shot Studio</title>
+  <title>RekhaFrame — Story, Dialogue &amp; Shot Studio</title>
   <style>
     :root {
       --bg-dark: #15110e;
@@ -17,7 +17,7 @@
       --border: #d4c1a1;
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans Telugu", "Segoe UI", system-ui, sans-serif; }
     body {
       background:
         radial-gradient(circle at 15% 10%, rgba(197, 139, 42, 0.16), transparent 40%),
@@ -61,9 +61,10 @@
       width: 100%; background: #fffdf9; color: var(--ink);
       border: 1.2px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.93rem;
     }
-    textarea { min-height: 76px; resize: vertical; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 780px) { .grid-3 { grid-template-columns: 1fr; } }
+    textarea { min-height: 74px; resize: vertical; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
     .btn {
       border: none; border-radius: 11px; padding: 10px 16px; font-weight: 700; font-size: 0.88rem;
       cursor: pointer; color: #fff;
@@ -77,7 +78,7 @@
     .hidden { display: none; }
     .story-box {
       background: #fffdf8; border: 1.4px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; line-height: 1.65; font-size: 0.96rem; min-height: 64px;
+      padding: 14px 16px; line-height: 1.75; font-size: 0.98rem; min-height: 74px;
     }
     .scene-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
     .scene-tab {
@@ -89,10 +90,11 @@
       color: #fff; border-color: var(--crimson);
     }
     .scene-banner {
-      margin: 12px 0; padding: 11px 16px; border-radius: 12px;
+      margin: 12px 0; padding: 12px 16px; border-radius: 12px;
       background: linear-gradient(90deg, #2d1f18 0%, #5c231b 100%);
-      color: #fff6e5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      color: #fff6e5; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;
     }
+    .scene-meta { font-size: 0.84rem; color: #f5dfb8; margin-top: 4px; }
     .shot-card {
       display: grid; grid-template-columns: 310px 1fr; gap: 16px;
       background: #fffdf8; border: 1.4px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px;
@@ -111,10 +113,10 @@
       background: var(--paper-soft); border: 1px solid var(--border); border-radius: 8px;
       padding: 3px 9px; font-size: 0.76rem; font-weight: 700; color: var(--ink);
     }
-    .edit-area { min-height: 56px; font-size: 0.88rem; }
+    .edit-area { min-height: 58px; font-size: 0.89rem; }
     .prompt-area {
       background: #1d1612; color: #ffe7b3; border-color: #5c4632;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; min-height: 146px;
     }
     pre {
       background: #16110e; color: #b7f5d0; border-radius: 14px; padding: 14px;
@@ -133,7 +135,7 @@
         <div class="seal">RF</div>
         <div>
           <h1>RekhaFrame Studio</h1>
-          <small>Title &amp; Story Line → Scenes, Shots, Sketch &amp; Model Prompts</small>
+          <small>English &amp; Telugu Story Generation • Detailed Scenes &amp; Dialogues • Model Prompts</small>
         </div>
       </div>
       <div class="btn-row" style="margin:0;">
@@ -152,9 +154,25 @@
       <input id="title" type="text" placeholder="Enter title" />
 
       <label for="storyLine">Story Line</label>
-      <textarea id="storyLine" placeholder="Enter story line"></textarea>
+      <textarea id="storyLine" placeholder="Enter a short story line in English or Telugu"></textarea>
 
-      <div class="grid-3">
+      <div class="grid-4">
+        <div>
+          <label for="language">Story &amp; Dialogue Language</label>
+          <select id="language" onchange="syncDialectState()">
+            <option value="en">English</option>
+            <option value="te">Telugu (తెలుగు)</option>
+          </select>
+        </div>
+        <div>
+          <label for="dialect">Telugu Dialect (if Telugu)</label>
+          <select id="dialect" disabled>
+            <option value="Standard Telugu">Standard Telugu</option>
+            <option value="Telangana Dialect">Telangana (తెలంగాణ యాస)</option>
+            <option value="Rayalaseema Dialect">Rayalaseema (రాయలసీమ యాస)</option>
+            <option value="Coastal Andhra">Coastal Andhra (కోస్తా యాస)</option>
+          </select>
+        </div>
         <div>
           <label for="templateMode">Prompt Model</label>
           <select id="templateMode" onchange="rebuildPromptsOnly()">
@@ -163,29 +181,25 @@
           </select>
         </div>
         <div>
-          <label for="duration">Total Duration</label>
-          <input id="duration" type="text" placeholder="e.g. 30s" />
-        </div>
-        <div>
-          <label for="aspectRatio">Aspect Ratio</label>
-          <input id="aspectRatio" type="text" placeholder="e.g. 16:9 or 9:16" />
+          <label for="sceneCount">Scenes (0 = Auto)</label>
+          <input id="sceneCount" type="number" min="0" value="0" placeholder="0 = Auto" />
         </div>
       </div>
 
       <div class="btn-row">
-        <button class="btn btn-primary" style="flex:1;" onclick="generateStudio()">Develop Story, Scenes &amp; Shots</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="generateStudio()">Generate Story, Scenes &amp; Dialogues</button>
       </div>
       <div id="status" class="status"></div>
     </section>
 
     <section id="storyCard" class="card hidden">
       <div class="section-head">
-        <h2>2. Developed Story</h2>
+        <h2>2. Generated Story</h2>
         <span class="pill" id="breakdownSummary">0 Scenes • 0 Shots</span>
       </div>
       <div id="storyText" class="story-box" contenteditable="true" oninput="syncStoryFromScreen()"></div>
       <div class="btn-row">
-        <button class="btn btn-gold" onclick="reSplitFromStory()">Re-Split Scenes &amp; Shots</button>
+        <button class="btn btn-gold" onclick="reSplitFromStory()">Re-Build Scenes from Story</button>
         <button class="btn btn-emerald" onclick="addScene()">+ Add Scene</button>
       </div>
     </section>
@@ -216,67 +230,151 @@
     }
     function setStatus(msg) { document.getElementById("status").textContent = msg; }
 
+    function syncDialectState() {
+      const isTe = document.getElementById("language").value === "te";
+      document.getElementById("dialect").disabled = !isTe;
+      if (studioData) rebuildPromptsOnly();
+    }
+
     function splitBeats(text) {
       const parts = text
-        .split(/(?<=[.!?])\s+|\n+|[,;]+|\s+(?:and|then|with|followed by)\s+/i)
+        .split(/(?<=[.!?])\s+|\n+|[,;]+|\s+(?:and|then|with|మరియు|తర్వాత)\s+/i)
         .map(s => s.trim())
         .filter(Boolean);
       return parts.length ? parts : [text.trim()];
     }
 
-    function developStory(title, storyLine) {
-      const beats = splitBeats(storyLine);
-      const opening = beats[0] || storyLine;
-      const middle = beats.slice(1, -1).join(". ") || opening;
-      const ending = beats[beats.length - 1] || opening;
-      return `${title} opens with ${opening}. As the sequence progresses, ${middle}, building clear visual momentum and reactions. The story resolves with ${ending}, holding a clean final frame.`;
+    function buildDevelopedStory(title, storyLine, lang, dialect) {
+      const clean = storyLine.trim();
+      const beats = splitBeats(clean);
+      const core = beats[0] || clean;
+      const mid = beats[1] || core;
+      const end = beats[beats.length - 1] || core;
+
+      if (lang === "te") {
+        const prefix = dialect === "Telangana Dialect"
+          ? "తెలంగాణ యాసలో"
+          : dialect === "Rayalaseema Dialect"
+          ? "రాయలసీమ యాసలో"
+          : dialect === "Coastal Andhra"
+          ? "కోస్తా యాసలో"
+          : "ప్రామాణిక తెలుగులో";
+        return [
+          `"${title}" కథ ${prefix} మొదలవుతుంది. తొలి దశలో ${core} అనే అంశం పాత్రల మధ్య ఆసక్తిని రేపుతుంది.`,
+          `మధ్యలో ${mid} ద్వారా సంఘర్షణ, భావోద్వేగాలు పెరిగి సంభాషణలకు దారితీస్తాయి.`,
+          `చివరికి ${end} తో కథ ఒక స్పష్టమైన ముగింపు, ఆశతో కూడిన ఫ్రేమ్‌తో పూర్తవుతుంది.`
+        ].join(" ");
+      }
+
+      return [
+        `"${title}" opens by establishing ${core}, drawing the audience into the central space and relationships.`,
+        `As tension and emotion develop around ${mid}, characters exchange key lines that shift the dynamic.`,
+        `In the resolution, ${end} brings the arc to a clear, resonant close with a held final frame.`
+      ].join(" ");
     }
 
-    function inferCamera(text, idx) {
-      const t = (text || "").toLowerCase();
-      if (/close|face|eyes|detail|timer|countdown|cu\b/.test(t)) {
-        return { cam: "CAMERA B", framing: "CU", angle: "Eye-level", move: "Slow Push In", subjects: 1 };
+    function buildSceneDetails(sceneNo, totalScenes, lang, core) {
+      const arcEn = [
+        { title: "Opening & Setup", location: "Primary Location — Day / Interior", mood: "Curious, Grounded" },
+        { title: "Escalation & Confrontation", location: "Core Gathering Spot — Shifting Light", mood: "Tense, Emotional" },
+        { title: "Turning Point & Exchange", location: "Close Quarters — Focused Lighting", mood: "Intimate, Honest" },
+        { title: "Climax & Resolution", location: "Wide Vista — Golden / Final Light", mood: "Resolved, Hopeful" }
+      ];
+      const arcTe = [
+        { title: "ప్రారంభం & పరిచయం", location: "ప్రధాన ప్రదేశం — పగలు", mood: "ఆసక్తి, సహజత్వం" },
+        { title: "ఉత్కంఠ & సంఘర్షణ", location: "కేంద్ర ప్రదేశం — మారుతున్న వెలుతురు", mood: "తీవ్రత, భావోద్వేగం" },
+        { title: "మలుపు & సంభాషణ", location: "సమీప దృశ్యం — ఫోకస్ లైటింగ్", mood: "ఆత్మీయత, నిజాయితీ" },
+        { title: "పరాకాష్ట & ముగింపు", location: "విస్తృత దృశ్యం — చివరి వెలుతురు", mood: "సమన్వయం, ఆశ" }
+      ];
+      const bank = lang === "te" ? arcTe : arcEn;
+      const pick = bank[Math.min(sceneNo - 1, bank.length - 1)] || bank[bank.length - 1];
+      return {
+        scene_no: sceneNo,
+        scene_title: sceneNo > bank.length ? `${lang === "te" ? "అదనపు సీన్" : "Extended Scene"} ${sceneNo}` : pick.title,
+        location: pick.location,
+        mood: pick.mood,
+        summary: lang === "te"
+          ? `${pick.title}: "${core}" ఆధారంగా పాత్రల కదలికలు, సంభాషణలు.`
+          : `${pick.title}: Character beats and dialogue driven by "${core}".`,
+        shots: []
+      };
+    }
+
+    function generateDialogue(shotIndex, lang, dialect, title, beat) {
+      if (lang === "te") {
+        const banks = {
+          "Telangana Dialect": [
+            `ఈ "${title}" సంగతి ఇప్పుడే తేలాలే — ${beat}.`,
+            `నువ్వు అంటున్నది నిజమేనా? ఒక్కసారి ఆలోచించు.`,
+            `ఇక ఆలస్యం వద్దు, ముందుకు పదదాం.`
+          ],
+          "Rayalaseema Dialect": [
+            `"${title}" మీద మనసారా మాట్లాడాల — ${beat}.`,
+            `ఇది తేలిక విషయం కాదు, జాగ్రత్తగా చూడు.`,
+            `మన దారి మనకే స్పష్టమైంది.`
+          ],
+          "Coastal Andhra": [
+            `"${title}" విషయంలో ఇది కీలక క్షణం — ${beat}.`,
+            `మనం చెప్పేది వాళ్లకు అర్థమవుతుందా?`,
+            `ఇప్పుడు అంతా మన చేతుల్లోనే ఉంది.`
+          ],
+          "Standard Telugu": [
+            `"${title}" కథలో ఇది కీలక ఘట్టం — ${beat}.`,
+            `ఈ నిర్ణయం మనందరినీ మారుస్తుంది.`,
+            `ఇక మన ప్రయాణం కొత్త దిశలో సాగుతుంది.`
+          ]
+        };
+        const arr = banks[dialect] || banks["Standard Telugu"];
+        return arr[shotIndex % arr.length];
       }
-      if (/wide|group|crowd|all|banner|title|ws\b/.test(t)) {
-        return { cam: "CAMERA A", framing: "WS", angle: "Slightly High", move: "Pull Back", subjects: 3 };
-      }
+
+      const enLines = [
+        `In "${title}", this is where it starts: ${beat}.`,
+        `Are you sure we're ready for what happens next?`,
+        `Say what you mean—no more holding back.`,
+        `Then let's finish this together.`
+      ];
+      return enLines[shotIndex % enLines.length];
+    }
+
+    function inferCamera(idx) {
       const cycle = [
-        { cam: "CAMERA A", framing: "MS", angle: "Eye-level", move: "Dolly In", subjects: 2 },
-        { cam: "CAMERA B", framing: "MCU", angle: "Slightly Low", move: "Pan Right", subjects: 2 },
-        { cam: "CAMERA C", framing: "OTS", angle: "Eye-level", move: "Handheld Subtle", subjects: 2 }
+        { cam: "CAMERA A", framing: "WS", angle: "Eye-level", move: "Pull Back", subjects: 3 },
+        { cam: "CAMERA B", framing: "MCU", angle: "Slightly Low", move: "Dolly In", subjects: 2 },
+        { cam: "CAMERA C", framing: "CU", angle: "Eye-level", move: "Slow Push In", subjects: 1 },
+        { cam: "CAMERA D", framing: "OTS", angle: "Over-Shoulder", move: "Pan Right", subjects: 2 }
       ];
       return cycle[idx % cycle.length];
     }
 
-    function formatShotPrompt(shot, sceneNo, data) {
-      const shotCode = String(shot.shot_no).padStart(2, "0");
-      const dur = data.duration || "auto";
-      const ratio = data.aspect_ratio || "16:9";
-      const dialogueLine = shot.dialogue ? `Dialogue: "${shot.dialogue}"` : "Dialogue: None";
+    function formatPrompt(shot, scene, data) {
+      const code = String(shot.shot_no).padStart(2, "0");
+      const langLabel = data.language === "te" ? `Telugu (${data.dialect})` : "English";
+      const line = shot.dialogue ? `"${shot.dialogue}"` : "No spoken line";
 
       if (data.template_mode === "multicam") {
         return [
-          `Source Video: #[Video1] | Duration: ${dur} | Aspect Ratio: ${ratio}`,
-          `SHOT ${shotCode} — ${shot.camera_label} (Scene ${sceneNo})`,
-          `Camera position: ${shot.camera_angle} | Framing: ${shot.framing} | Movement: ${shot.camera_movement}`,
+          `Source Video: #[Video1] | Language: ${langLabel}`,
+          `SHOT ${code} — ${shot.camera_label} | ${scene.scene_title} (${scene.location})`,
+          `Framing: ${shot.framing} | Angle: ${shot.camera_angle} | Movement: ${shot.camera_movement}`,
           `Action: ${shot.action}`,
-          `${dialogueLine}`,
-          `Continuity: Maintain exact cast identity, props, lighting, and clean hard cuts. No morphing or artificial zoom.`
+          `Dialogue: ${line}`,
+          `Rules: Clean hard cut, preserve character identity, spatial continuity, no artificial zoom.`
         ].join("\n");
       }
 
       return [
         `ACTIVE REFERENCES: #[Image1] | @[Character1]`,
-        `FORMAT: ${dur} | ${ratio} | ${data.title} — Scene ${sceneNo}`,
-        `SHOT ${shotCode} — [${shot.framing} / ${shot.camera_movement}]`,
+        `SCENE: ${scene.scene_title} | Mood: ${scene.mood} | Language: ${langLabel}`,
+        `SHOT ${code} — [${shot.framing} / ${shot.camera_movement}]`,
         `Action: ${shot.action}`,
-        `${dialogueLine}`,
-        `End state: Hold motivated pose with clean framing and consistent lighting.`
+        `Dialogue: ${line}`,
+        `End state: Motivated expression hold, clean lighting, no watermarks.`
       ].join("\n");
     }
 
-    function buildShot(shotNo, action, data, idx) {
-      const cam = inferCamera(action, idx);
+    function buildShot(shotNo, action, dialogue, scene, data, idx) {
+      const cam = inferCamera(idx);
       const shot = {
         shot_no: shotNo,
         camera_label: cam.cam,
@@ -285,30 +383,34 @@
         camera_movement: cam.move,
         subject_count: cam.subjects,
         action,
-        dialogue: "",
+        dialogue,
         prompt: ""
       };
-      shot.prompt = formatShotPrompt(shot, 1, data);
+      shot.prompt = formatPrompt(shot, scene, data);
       return shot;
     }
 
-    function buildScenes(beats, data) {
-      const totalShots = beats.length;
-      const sceneCount = Math.max(1, Math.ceil(totalShots / 2));
-      const shotsPerScene = Math.max(1, Math.ceil(totalShots / sceneCount));
+    function buildScenesFromStory(data) {
+      const beats = splitBeats(data.developed_story);
+      const manualScenes = Number(document.getElementById("sceneCount").value || 0);
+      const sceneCount = manualScenes > 0 ? manualScenes : Math.max(2, Math.min(4, Math.ceil(beats.length / 2)));
+      const shotsPerScene = Math.max(2, Math.ceil(Math.max(beats.length, sceneCount * 2) / sceneCount));
+
       const scenes = [];
       globalShotCounter = 0;
 
       for (let s = 1; s <= sceneCount; s++) {
-        const shots = [];
+        const scene = buildSceneDetails(s, sceneCount, data.language, data.story_line);
         for (let k = 0; k < shotsPerScene; k++) {
-          if (globalShotCounter >= totalShots) break;
           globalShotCounter += 1;
-          const sh = buildShot(globalShotCounter, beats[globalShotCounter - 1], data, globalShotCounter - 1);
-          sh.prompt = formatShotPrompt(sh, s, data);
-          shots.push(sh);
+          const beat = beats[(globalShotCounter - 1) % beats.length];
+          const action = data.language === "te"
+            ? `${scene.scene_title} — ${beat}`
+            : `${scene.scene_title} — ${beat}`;
+          const dialogue = generateDialogue(globalShotCounter - 1, data.language, data.dialect, data.title, beat);
+          scene.shots.push(buildShot(globalShotCounter, action, dialogue, scene, data, globalShotCounter - 1));
         }
-        if (shots.length) scenes.push({ scene_no: s, scene_title: `Scene ${s}`, shots });
+        scenes.push(scene);
       }
       return scenes;
     }
@@ -317,37 +419,40 @@
       const title = document.getElementById("title").value.trim();
       const storyLine = document.getElementById("storyLine").value.trim();
       if (!title || !storyLine) {
-        setStatus("Enter Title and Story Line.");
+        setStatus("Please enter both Title and Story Line.");
         return;
       }
+
+      const language = document.getElementById("language").value;
+      const dialect = document.getElementById("dialect").value;
+      const templateMode = document.getElementById("templateMode").value;
 
       const data = {
         app: "RekhaFrame",
         title,
         story_line: storyLine,
-        template_mode: document.getElementById("templateMode").value,
-        duration: document.getElementById("duration").value.trim(),
-        aspect_ratio: document.getElementById("aspectRatio").value.trim(),
-        developed_story: developStory(title, storyLine),
+        language,
+        dialect: language === "te" ? dialect : "English",
+        template_mode: templateMode,
+        developed_story: buildDevelopedStory(title, storyLine, language, dialect),
         scenes: []
       };
 
-      const beats = splitBeats(data.developed_story);
-      data.scenes = buildScenes(beats, data);
+      data.scenes = buildScenesFromStory(data);
       studioData = data;
       activeSceneIndex = 0;
       renderAll();
-      setStatus(`Developed ${studioData.scenes.length} scene(s) and ${globalShotCounter} shot(s).`);
+      setStatus(`Generated story and ${studioData.scenes.length} detailed scenes (${globalShotCounter} shots with dialogues).`);
     }
 
     function rebuildPromptsOnly() {
       if (!studioData) return;
+      studioData.language = document.getElementById("language").value;
+      studioData.dialect = studioData.language === "te" ? document.getElementById("dialect").value : "English";
       studioData.template_mode = document.getElementById("templateMode").value;
-      studioData.duration = document.getElementById("duration").value.trim();
-      studioData.aspect_ratio = document.getElementById("aspectRatio").value.trim();
       studioData.scenes.forEach(sc => {
         sc.shots.forEach(sh => {
-          sh.prompt = formatShotPrompt(sh, sc.scene_no, studioData);
+          sh.prompt = formatPrompt(sh, sc, studioData);
         });
       });
       renderSheet();
@@ -363,20 +468,20 @@
     function reSplitFromStory() {
       if (!studioData) return;
       syncStoryFromScreen();
-      const beats = splitBeats(studioData.developed_story);
-      studioData.scenes = buildScenes(beats, studioData);
+      studioData.scenes = buildScenesFromStory(studioData);
       activeSceneIndex = 0;
       renderAll();
-      setStatus(`Re-split into ${studioData.scenes.length} scene(s) and ${globalShotCounter} shot(s).`);
+      setStatus("Scenes and dialogues rebuilt from edited story.");
     }
 
     function addScene() {
       if (!studioData) return;
       const nextNo = studioData.scenes.length + 1;
+      const scene = buildSceneDetails(nextNo, nextNo, studioData.language, studioData.story_line);
       globalShotCounter += 1;
-      const sh = buildShot(globalShotCounter, "", studioData, globalShotCounter - 1);
-      sh.prompt = formatShotPrompt(sh, nextNo, studioData);
-      studioData.scenes.push({ scene_no: nextNo, scene_title: `Scene ${nextNo}`, shots: [sh] });
+      const dialogue = generateDialogue(globalShotCounter - 1, studioData.language, studioData.dialect, studioData.title, studioData.story_line);
+      scene.shots.push(buildShot(globalShotCounter, scene.summary, dialogue, scene, studioData, globalShotCounter - 1));
+      studioData.scenes.push(scene);
       activeSceneIndex = studioData.scenes.length - 1;
       renderAll();
     }
@@ -385,9 +490,8 @@
       const sc = studioData?.scenes?.[activeSceneIndex];
       if (!sc) return;
       globalShotCounter += 1;
-      const sh = buildShot(globalShotCounter, "", studioData, globalShotCounter - 1);
-      sh.prompt = formatShotPrompt(sh, sc.scene_no, studioData);
-      sc.shots.push(sh);
+      const dialogue = generateDialogue(globalShotCounter - 1, studioData.language, studioData.dialect, studioData.title, studioData.story_line);
+      sc.shots.push(buildShot(globalShotCounter, sc.summary, dialogue, sc, studioData, globalShotCounter - 1));
       renderAll();
     }
 
@@ -433,7 +537,7 @@
 
       const tabsHtml = d.scenes.map((s, i) => `
         <button class="scene-tab ${i === activeSceneIndex ? "active" : ""}" onclick="selectScene(${i})">
-          Scene ${esc(s.scene_no)} (${s.shots.length})
+          Scene ${esc(s.scene_no)}: ${esc(s.scene_title)} (${s.shots.length})
         </button>
       `).join("");
 
@@ -462,12 +566,17 @@
 
       card.innerHTML = `
         <div class="section-head">
-          <h2>3. Scene Selector &amp; Shots</h2>
+          <h2>3. Scene Selector &amp; Shot Breakdown</h2>
           <button class="btn btn-gold" onclick="addShotToActiveScene()">+ Add Shot</button>
         </div>
         <div class="scene-tabs">${tabsHtml}</div>
         <div class="scene-banner">
-          <strong>${esc(d.title)} — Scene ${esc(sc?.scene_no || 1)}</strong>
+          <div>
+            <strong>${esc(d.title)} — Scene ${esc(sc?.scene_no || 1)}: ${esc(sc?.scene_title || "")}</strong>
+            <div class="scene-meta">${esc(sc?.location || "")} • Mood: ${esc(sc?.mood || "")}</div>
+            <div class="scene-meta">${esc(sc?.summary || "")}</div>
+          </div>
+          <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:transparent;">${esc(d.dialect)}</span>
         </div>
         ${shotsHtml}
       `;
@@ -488,7 +597,7 @@
       if (!sh) return;
       sh[key] = val;
       if (key === "action" || key === "dialogue") {
-        sh.prompt = formatShotPrompt(sh, sc.scene_no, studioData);
+        sh.prompt = formatPrompt(sh, sc, studioData);
         const areas = document.querySelectorAll(".prompt-area");
         if (areas[ki]) areas[ki].value = sh.prompt;
       }
