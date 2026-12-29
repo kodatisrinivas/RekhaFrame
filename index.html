@@ -120,7 +120,7 @@
         <div class="seal">రే</div>
         <div>
           <h1>RekhaFrame — రేఖాఫ్రేమ్ స్టూడియో</h1>
-          <small>Live Prop Sketch • అన్ని తెలుగు యాసలు • Editable Text &amp; JSON</small>
+          <small>Endless Scenes &amp; Shots • Live Prop Sketch • Editable Text &amp; JSON</small>
         </div>
       </div>
       <div class="btn-row" style="margin:0;">
@@ -153,25 +153,21 @@
         </div>
       </div>
 
-      <label for="concept">కాన్సెప్ట్ / కథా ఆలోచన</label>
-      <textarea id="concept">ముగ్గు, గొబ్బెమ్మలు, దీపం, గాలిపటం, అరిసెలు, ఎద్దుల పూజ, చివర్లో శుభాకాంక్షల బ్యానర్‌తో పండుగ కథ.</textarea>
+      <label for="concept">కాన్సెప్ట్ / కథా ఆలోచన (ప్రతి వాక్యం లేదా కామా ఒక షాట్ అవుతుంది)</label>
+      <textarea id="concept">ముగ్గు పూర్తి చేస్తూ గొబ్బెమ్మలు పెడుతున్న దృశ్యం.
+దీపం వెలిగిస్తూ పండుగ శుభాకాంక్షలు చెబుతున్న కుటుంబం.
+గాలిపటం ఎగరేస్తూ నవ్వుకుంటున్న పిల్లలు.
+అరిసెలు పంచుకుంటూ ఎద్దుల పూజ.
+చివర్లో పండుగ శుభాకాంక్షల బ్యానర్.</textarea>
 
       <div class="grid-3">
         <div>
-          <label for="sceneCount">సీన్ల సంఖ్య</label>
-          <select id="sceneCount">
-            <option value="2">2 Scenes</option>
-            <option value="3" selected>3 Scenes</option>
-            <option value="4">4 Scenes</option>
-          </select>
+          <label for="sceneCount">సీన్ల సంఖ్య (0 = Auto)</label>
+          <input id="sceneCount" type="number" min="0" value="0" placeholder="0 = Auto / Endless" />
         </div>
         <div>
-          <label for="shotsPerScene">ఒక్కో సీన్‌లో షాట్లు</label>
-          <select id="shotsPerScene">
-            <option value="2">2 Shots</option>
-            <option value="3" selected>3 Shots</option>
-            <option value="4">4 Shots</option>
-          </select>
+          <label for="shotsPerScene">మొత్తం / ఒక్కో సీన్‌లో షాట్లు (0 = Auto)</label>
+          <input id="shotsPerScene" type="number" min="0" value="0" placeholder="0 = Auto from concept" />
         </div>
         <div>
           <label for="targetModel">వీడియో టూల్ ప్రొఫైల్</label>
@@ -209,6 +205,7 @@
 
   <script>
     let studioData = null;
+    let globalShotCounter = 0;
 
     const DIALECT_SAMPLES = {
       "ప్రామాణిక తెలుగు": ["చూడు బాబు, పొద్దున్నే ఊరంతా ఎంత బాగుందో.", "మన పండుగంటే మనుషుల కలివిడి.", "పండుగ శుభాకాంక్షలు."],
@@ -219,21 +216,59 @@
       "బాపు-రమణ శైలి తెలుగు": ["ఉదయపు ఎండలో ముగ్గుల అందం చూడు.", "చిన్న నవ్వులో పెద్ద కథ దాగుంది.", "కలల ఫ్రేమ్ సిద్ధమైంది."]
     };
 
-    const PROP_FLOW = [
-      { framing: "WS", angle: "Eye-level", move: "Pull Back", subjects: 2, action: "ముగ్గు పూర్తి చేస్తూ గొబ్బెమ్మలు పెడుతున్న దృశ్యం", propHint: "muggu deepam" },
-      { framing: "MCU", angle: "Eye-level", move: "Dolly In", subjects: 2, action: "గాలిపటం ఎగరేస్తూ నవ్వుకుంటున్న సంభాషణ", propHint: "gaalipatam" },
-      { framing: "MS", angle: "Low angle", move: "Pan Right", subjects: 2, action: "అరిసెలు / పిండి వంటలు పంచుకుంటూ ఎద్దుల పూజ", propHint: "ariselu oxen" },
-      { framing: "WS", angle: "Static", move: "Clean Frame", subjects: 1, action: "చివరి బ్యానర్ / శుభాకాంక్షల ఫ్రేమ్ (top safe space)", propHint: "banner deepam" }
-    ];
-
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
     function setStatus(msg) { document.getElementById("status").textContent = msg; }
 
+    function extractPropsFromText(str) {
+      const lower = (str || "").toLowerCase();
+      const props = [];
+      if (/ముగ్గు|muggu|rangoli|గొబ్బెమ్మ|gobbemmalu/.test(lower)) props.push("muggu");
+      if (/దీపం|ప్రమిద|deepam|lamp|diya/.test(lower)) props.push("deepam");
+      if (/గాలిపటం|పతంగి|kite|gaalipatam/.test(lower)) props.push("gaalipatam");
+      if (/అరిసెలు|పిండి|ariselu|sweets/.test(lower)) props.push("ariselu");
+      if (/ఎద్దు|రైతు|ox|oxen|bull/.test(lower)) props.push("oxen");
+      if (/బ్యానర్|banner|శుభాకాంక్షలు|promo|title/.test(lower)) props.push("banner");
+      return props;
+    }
+
+    function inferFraming(text, index) {
+      const lower = (text || "").toLowerCase();
+      if (/close|cu|ముఖం|కళ్లు|expressions/.test(lower)) return { framing: "CU", angle: "Eye-level", move: "Slow Push In", subjects: 1 };
+      if (/wide|ws|ఊరు|ఆకాశం|ముగ్గు|crowd|aerial/.test(lower)) return { framing: "WS", angle: "High / Eye-level", move: "Pull Back", subjects: 3 };
+      if (/banner|title|card|శుభాకాంక్షలు|end/.test(lower)) return { framing: "WS", angle: "Static", move: "Locked Frame", subjects: 1 };
+      const cycle = [
+        { framing: "MS", angle: "Eye-level", move: "Dolly In", subjects: 2 },
+        { framing: "MCU", angle: "Slightly Low", move: "Pan Right", subjects: 2 },
+        { framing: "OTS", angle: "Eye-level", move: "Handheld Subtle", subjects: 2 }
+      ];
+      return cycle[index % cycle.length];
+    }
+
+    function buildShotObject(shotNo, rawText, charLock, targetModel, dialect, index) {
+      const cam = inferFraming(rawText, index);
+      const props = extractPropsFromText(rawText);
+      const propSuffix = props.length ? ` [${props.join(", ")}]` : "";
+      const cleanLine = rawText || (DIALECT_SAMPLES[dialect]?.[index % 3] || "కొత్త షాట్");
+      return {
+        shot_no: shotNo,
+        framing: cam.framing,
+        camera_angle: cam.angle,
+        camera_movement: cam.move,
+        subject_count: cam.subjects,
+        action_te: `${cleanLine}${propSuffix}`,
+        dialogue_te: cleanLine,
+        video_prompt_text: `${cam.framing}, ${cam.angle}, ${cam.move}, ${cleanLine}, ${dialect}, ${charLock}, ${targetModel} style`
+      };
+    }
+
     function loadSankrantiPreset() {
       document.getElementById("title").value = "సంక్రాంతి 30s ప్రోమో — ముగ్గు, గాలిపటం & బ్యానర్";
-      document.getElementById("concept").value = "6s ముగ్గు గొబ్బెమ్మలు, 6s గాలిపటం, 6s అరిసెలు ఎద్దులు, 7s శుభాకాంక్షల బ్యానర్";
+      document.getElementById("concept").value =
+        "6s ముగ్గు గొబ్బెమ్మలు వేస్తున్న దృశ్యం.\n6s దీపం వెలిగిస్తూ పండుగ శుభాకాంక్షలు.\n6s గాలిపటం ఎగరేస్తూ నవ్వులు.\n6s అరిసెలు పంచుకుంటూ ఎద్దుల పూజ.\n6s శుభాకాంక్షల బ్యానర్.";
+      document.getElementById("sceneCount").value = "0";
+      document.getElementById("shotsPerScene").value = "0";
       generateStudio();
     }
 
@@ -241,44 +276,70 @@
       const title = document.getElementById("title").value.trim() || "RekhaFrame Script";
       const concept = document.getElementById("concept").value.trim();
       const dialect = document.getElementById("dialect").value;
-      const sceneCount = Number(document.getElementById("sceneCount").value);
-      const shotsPerScene = Number(document.getElementById("shotsPerScene").value);
       const charLock = document.getElementById("charLock").value.trim();
       const targetModel = document.getElementById("targetModel").value;
-      const lines = DIALECT_SAMPLES[dialect] || DIALECT_SAMPLES["ప్రామాణిక తెలుగు"];
+
+      const rawScenes = Number(document.getElementById("sceneCount").value || 0);
+      const rawShots = Number(document.getElementById("shotsPerScene").value || 0);
+
+      const lines = concept
+        .split(/[\n.!?|;]+|,(?![^()]*\))/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const totalShotsNeeded = rawShots > 0
+        ? (rawScenes > 0 ? rawScenes * rawShots : rawShots)
+        : Math.max(lines.length, 1);
+
+      const sceneCount = rawScenes > 0
+        ? rawScenes
+        : Math.max(1, Math.ceil(totalShotsNeeded / 4));
+
+      const shotsPerScene = Math.max(1, Math.ceil(totalShotsNeeded / sceneCount));
 
       const scenes = [];
-      let idx = 0;
+      globalShotCounter = 0;
+
       for (let s = 1; s <= sceneCount; s++) {
         const shots = [];
         for (let k = 0; k < shotsPerScene; k++) {
-          const bp = PROP_FLOW[idx % PROP_FLOW.length];
-          const shotNo = `${s}${String.fromCharCode(65 + k)}`;
-          shots.push({
-            shot_no: shotNo,
-            framing: bp.framing,
-            camera_angle: bp.angle,
-            camera_movement: bp.move,
-            subject_count: bp.subjects,
-            action_te: `${bp.action} (${bp.propHint})`,
-            dialogue_te: lines[idx % lines.length],
-            video_prompt_text: `${bp.framing}, ${bp.angle}, ${bp.move}, ${bp.action}, ${charLock}, ${targetModel} style`
-          });
-          idx++;
+          if (globalShotCounter >= totalShotsNeeded) break;
+          globalShotCounter += 1;
+          const line = lines.length ? lines[(globalShotCounter - 1) % lines.length] : "";
+          shots.push(buildShotObject(globalShotCounter, line, charLock, targetModel, dialect, globalShotCounter - 1));
         }
-        scenes.push({ scene_no: s, location_time_te: `సీన్ ${s} — ఉదయం / పండుగ`, shots });
+        if (shots.length) scenes.push({ scene_no: s, shots });
       }
 
       studioData = { app: "RekhaFrame", title_te: title, dialect, concept_te: concept, target_model: targetModel, character_lock: charLock, scenes };
       renderSheet();
       syncJsonPreview();
-      setStatus("RekhaFrame Live Prop Sketch & Editable Sheet సిద్ధమైంది!");
+      setStatus(`మొత్తం ${scenes.length} సీన్లు, ${globalShotCounter} షాట్లు (Shot 1..${globalShotCounter}) సిద్ధమయ్యాయి!`);
+    }
+
+    function addScene() {
+      if (!studioData) return generateStudio();
+      const nextSceneNo = studioData.scenes.length + 1;
+      globalShotCounter += 1;
+      const shot = buildShotObject(globalShotCounter, "కొత్త సీన్ యాక్షన్", studioData.character_lock, studioData.target_model, studioData.dialect, globalShotCounter - 1);
+      studioData.scenes.push({ scene_no: nextSceneNo, shots: [shot] });
+      renderSheet();
+      syncJsonPreview();
+    }
+
+    function addShotToScene(si) {
+      if (!studioData?.scenes?.[si]) return;
+      globalShotCounter += 1;
+      const shot = buildShotObject(globalShotCounter, "కొత్త షాట్ యాక్షన్", studioData.character_lock, studioData.target_model, studioData.dialect, globalShotCounter - 1);
+      studioData.scenes[si].shots.push(shot);
+      renderSheet();
+      syncJsonPreview();
     }
 
     function svgSketch(shot, si, ki) {
       const f = (shot.framing || "MS").toUpperCase();
       const count = Math.min(Math.max(Number(shot.subject_count || 1), 1), 3);
-      const text = `${shot.action_te || ""} ${shot.dialogue_te || ""} ${studioData?.concept_te || ""}`.toLowerCase();
+      const text = `${shot.action_te || ""} ${shot.dialogue_te || ""}`.toLowerCase();
 
       const hasMuggu = /ముగ్గు|muggu|rangoli|గొబ్బెమ్మ|gobbemmalu/.test(text);
       const hasDeepam = /దీపం|ప్రమిద|deepam|lamp|diya/.test(text);
@@ -331,7 +392,7 @@
 
       const html = (d.scenes || []).map((sc, si) => `
         <div class="scene-banner">
-          <strong>సీన్ ${esc(sc.scene_no)} — ${esc(sc.location_time_te)}</strong>
+          <strong>సీన్ ${esc(sc.scene_no)}</strong>
           <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:transparent;">${esc(d.dialect || "")}</span>
         </div>
         ${(sc.shots || []).map((sh, ki) => `
@@ -339,7 +400,7 @@
             ${svgSketch(sh, si, ki)}
             <div>
               <div class="badge-row">
-                <span class="badge">షాట్ ${esc(sh.shot_no)}</span>
+                <span class="badge">Shot ${esc(sh.shot_no)}</span>
                 <span class="badge">${esc(sh.framing)}</span>
                 <span class="badge">${esc(sh.camera_movement)}</span>
               </div>
@@ -355,9 +416,23 @@
             </div>
           </div>
         `).join("")}
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-gold" onclick="addShotToScene(${si})">+ Add Shot to సీన్ ${esc(sc.scene_no)}</button>
+        </div>
       `).join("");
 
-      card.innerHTML = `<div class="section-head"><div><h2>${esc(d.title_te)}</h2><small style="color:var(--muted);">${esc(d.concept_te)}</small></div></div>${html}`;
+      card.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2>${esc(d.title_te)}</h2>
+            <small style="color:var(--muted);">${esc(d.concept_te)}</small>
+          </div>
+        </div>
+        ${html}
+        <div class="btn-row">
+          <button class="btn btn-emerald" onclick="addScene()">+ Add Scene</button>
+        </div>
+      `;
     }
 
     function updateField(si, ki, key, val) {
