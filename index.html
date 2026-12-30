@@ -28,7 +28,7 @@
       padding: 16px;
       min-height: 100vh;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; }
+    .wrap { max-width: 1220px; margin: 0 auto; }
     .topbar {
       position: sticky; top: 10px; z-index: 20;
       background: linear-gradient(135deg, #fffaf0 0%, #f3e6cc 100%);
@@ -70,12 +70,12 @@
     @media (max-width: 600px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     .check-row {
       display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.84rem;
-      color: var(--ink); cursor: pointer; user-select: none; margin-top: 8px;
+      color: var(--ink); cursor: pointer; user-select: none; margin-top: 10px;
     }
     .check-row input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--crimson); }
     .btn {
       border: none; border-radius: 11px; padding: 9px 14px; font-weight: 700; font-size: 0.85rem;
-      cursor: pointer; color: #fff;
+      cursor: pointer; color: #fff; white-space: nowrap;
     }
     .btn-primary { background: linear-gradient(135deg, var(--crimson), #7a1b11); }
     .btn-gold { background: linear-gradient(135deg, #d0942e, #9b6713); }
@@ -106,9 +106,19 @@
       margin-top: 8px; font-size: 0.77rem; color: var(--muted);
       display: flex; justify-content: space-between; gap: 6px; font-weight: 700; flex-wrap: wrap;
     }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--paper-soft); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 0.76rem; font-weight: 700; color: var(--ink);
+    }
+    .chip-x {
+      border: none; background: none; color: var(--crimson); font-weight: 800;
+      cursor: pointer; padding: 0 2px; font-size: 0.9rem; line-height: 1;
+    }
     .prompt-area {
       background: #1d1612; color: #ffe7b3; border-color: #5c4632;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; min-height: 215px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; min-height: 240px;
     }
     pre {
       background: #16110e; color: #b7f5d0; border-radius: 14px; padding: 14px;
@@ -127,7 +137,7 @@
         <div class="seal">RF</div>
         <div>
           <h1>RekhaFrame — Shot Composer</h1>
-          <small>Shot-Wise Sketch • Dialogue Checkbox • Refs (Video/Image/Audio) • Template Prompts</small>
+          <small>Typed Subjects • Camera Presets • Dialogue Toggle • Refs &amp; Audio • Template Prompts</small>
         </div>
       </div>
       <div class="btn-row" style="margin:0;">
@@ -144,22 +154,22 @@
       <div class="grid-4">
         <div>
           <label for="projectTitle">Project / Sequence Title</label>
-          <input id="projectTitle" type="text" placeholder="e.g. Promo Cut" oninput="composePrompt()" />
+          <input id="projectTitle" type="text" placeholder="e.g. Promo Cut" oninput="composePrompt(false)" />
         </div>
         <div>
           <label for="templateMode">Prompt Template</label>
-          <select id="templateMode" onchange="composePrompt()">
+          <select id="templateMode" onchange="composePrompt(false)">
             <option value="seedance">SeeDance 2.5 Template</option>
             <option value="multicam">Multi-Camera Sequence</option>
           </select>
         </div>
         <div>
           <label for="aspectRatio">Aspect Ratio</label>
-          <input id="aspectRatio" type="text" value="16:9" oninput="composePrompt()" />
+          <input id="aspectRatio" type="text" value="16:9" oninput="composePrompt(false)" />
         </div>
         <div>
           <label for="totalDuration">Total / Clip Duration</label>
-          <input id="totalDuration" type="text" placeholder="e.g. 30s" oninput="composePrompt()" />
+          <input id="totalDuration" type="text" placeholder="e.g. 30s" oninput="composePrompt(false)" />
         </div>
       </div>
     </section>
@@ -180,15 +190,15 @@
             <div id="sketchHost"></div>
             <div class="frame-meta">
               <span id="metaCam">CAMERA A</span>
-              <span id="metaProps">Props: none</span>
+              <span id="metaProps">Subjects: 0 • Props: none</span>
             </div>
           </div>
           <label for="sketchNotes">Sketch Layout / Position Override</label>
-          <input id="sketchNotes" type="text" placeholder="e.g. 2 subjects left, cake center, timer top-right" oninput="syncActiveFromInputs()" />
+          <input id="sketchNotes" type="text" placeholder="e.g. subjects left, cake center, timer top-right" oninput="syncActiveFromInputs()" />
         </div>
 
         <div>
-          <div class="grid-4">
+          <div class="grid-3">
             <div>
               <label for="shotNo">Shot #</label>
               <input id="shotNo" type="text" oninput="syncActiveFromInputs()" />
@@ -201,15 +211,30 @@
               <label for="timeRange">Timecode</label>
               <input id="timeRange" type="text" placeholder="00:00–00:05" oninput="syncActiveFromInputs()" />
             </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:4px;">
             <div>
-              <label for="subjectsCount">Subjects (1–3)</label>
-              <select id="subjectsCount" onchange="syncActiveFromInputs()">
-                <option value="1">1 Subject</option>
-                <option value="2" selected>2 Subjects</option>
-                <option value="3">3 Subjects</option>
+              <label for="subjectTypeAdd">Subject Type</label>
+              <select id="subjectTypeAdd">
+                <option value="Lead">Lead</option>
+                <option value="Supporting">Supporting</option>
+                <option value="Child">Child</option>
+                <option value="Crowd / Extras">Crowd / Extras</option>
+                <option value="Animal / Pet">Animal / Pet</option>
+                <option value="Host / Anchor">Host / Anchor</option>
+                <option value="Custom">Custom</option>
               </select>
             </div>
+            <div>
+              <label for="subjectLabelAdd">Subject Name / Tag (optional)</label>
+              <div style="display:flex;gap:8px;">
+                <input id="subjectLabelAdd" type="text" placeholder="e.g. @[Character1] or Birthday Boy" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubjectItem();}" />
+                <button type="button" class="btn btn-gold" onclick="addSubjectItem()">+ Add</button>
+              </div>
+            </div>
           </div>
+          <div id="subjectChips" class="badge-row" style="margin-top:8px;"></div>
 
           <div class="grid-3">
             <div>
@@ -224,11 +249,37 @@
             </div>
             <div>
               <label for="cameraAngle">Camera Angle</label>
-              <input id="cameraAngle" type="text" placeholder="Eye-level / Low / High" oninput="syncActiveFromInputs()" />
+              <select id="cameraAngle" onchange="handleAngleChange()">
+                <option value="Eye-level" selected>Eye-level</option>
+                <option value="Low angle">Low angle</option>
+                <option value="High angle">High angle</option>
+                <option value="Dutch / Canted">Dutch / Canted</option>
+                <option value="Bird's eye view">Bird's eye view</option>
+                <option value="Worm's eye view">Worm's eye view</option>
+                <option value="Over-Shoulder">Over-Shoulder</option>
+                <option value="Custom">Custom...</option>
+              </select>
+              <input id="cameraAngleCustom" class="hidden" type="text" placeholder="Custom camera angle" style="margin-top:6px;" oninput="syncActiveFromInputs()" />
             </div>
             <div>
               <label for="cameraMove">Camera Movement</label>
-              <input id="cameraMove" type="text" placeholder="Dolly In / Pull Back / Static" oninput="syncActiveFromInputs()" />
+              <select id="cameraMove" onchange="handleCameraMoveChange()">
+                <option value="Static" selected>Static (Locked Frame)</option>
+                <option value="Dolly In">Dolly In</option>
+                <option value="Dolly Out / Pull Back">Dolly Out / Pull Back</option>
+                <option value="Slow Push In">Slow Push In</option>
+                <option value="Pan Left">Pan Left</option>
+                <option value="Pan Right">Pan Right</option>
+                <option value="Tilt Up">Tilt Up</option>
+                <option value="Tilt Down">Tilt Down</option>
+                <option value="Tracking / Follow">Tracking / Follow</option>
+                <option value="Crane / Boom">Crane / Boom</option>
+                <option value="Arc / Orbit">Arc / Orbit</option>
+                <option value="Handheld Subtle">Handheld Subtle</option>
+                <option value="Whip Pan">Whip Pan</option>
+                <option value="Custom">Custom...</option>
+              </select>
+              <input id="cameraMoveCustom" class="hidden" type="text" placeholder="Custom camera movement" style="margin-top:6px;" oninput="syncActiveFromInputs()" />
             </div>
           </div>
 
@@ -278,7 +329,7 @@
       </div>
     </section>
 
-    <section id="jsonPanel" class="card hidden">
+    <section id="jsonPanel" class="card json-panel hidden">
       <div class="section-head">
         <h2>JSON Drawer</h2>
         <div class="btn-row" style="margin:0;">
@@ -301,10 +352,15 @@
         shot_no: String(num),
         camera_label: `CAMERA ${String.fromCharCode(64 + ((num - 1) % 4 + 1))}`,
         time_range: "",
-        subjects: 2,
+        subjects_list: [
+          { type: "Lead", label: "Subject 1" },
+          { type: "Supporting", label: "Subject 2" }
+        ],
         framing: "MS",
         camera_angle: "Eye-level",
+        camera_angle_custom: "",
         camera_movement: "Static",
+        camera_movement_custom: "",
         action: "",
         props: "",
         ref_media: "",
@@ -323,6 +379,46 @@
     }
     function setStatus(msg) { document.getElementById("status").textContent = msg; }
 
+    function setSelectWithCustom(selectId, customId, value) {
+      const sel = document.getElementById(selectId);
+      const customEl = document.getElementById(customId);
+      const presets = Array.from(sel.options).map(o => o.value).filter(v => v !== "Custom");
+      if (!value || presets.includes(value)) {
+        sel.value = value || presets[0];
+        customEl.classList.add("hidden");
+        customEl.value = "";
+      } else {
+        sel.value = "Custom";
+        customEl.classList.remove("hidden");
+        customEl.value = value;
+      }
+    }
+
+    function readSelectWithCustom(selectId, customId) {
+      const sel = document.getElementById(selectId);
+      const customEl = document.getElementById(customId);
+      if (sel.value === "Custom") {
+        return { value: customEl.value.trim() || "Custom", custom: customEl.value.trim() };
+      }
+      return { value: sel.value, custom: "" };
+    }
+
+    function handleAngleChange() {
+      const isCustom = document.getElementById("cameraAngle").value === "Custom";
+      const el = document.getElementById("cameraAngleCustom");
+      el.classList.toggle("hidden", !isCustom);
+      if (!isCustom) el.value = "";
+      syncActiveFromInputs();
+    }
+
+    function handleCameraMoveChange() {
+      const isCustom = document.getElementById("cameraMove").value === "Custom";
+      const el = document.getElementById("cameraMoveCustom");
+      el.classList.toggle("hidden", !isCustom);
+      if (!isCustom) el.value = "";
+      syncActiveFromInputs();
+    }
+
     function renderTabs() {
       const host = document.getElementById("shotTabs");
       host.innerHTML = shots.map((s, i) => `
@@ -332,14 +428,51 @@
       `).join("");
     }
 
+    function renderSubjectChips(s) {
+      const host = document.getElementById("subjectChips");
+      const list = Array.isArray(s.subjects_list) ? s.subjects_list : [];
+      if (!list.length) {
+        host.innerHTML = `<span class="badge">No subjects (prop / environment shot)</span>`;
+        return;
+      }
+      host.innerHTML = list.map((item, i) => `
+        <span class="badge">
+          ${esc(item.type)}: ${esc(item.label)}
+          <button type="button" class="chip-x" onclick="removeSubjectItem(${i})" title="Remove">×</button>
+        </span>
+      `).join("");
+    }
+
+    function addSubjectItem() {
+      const s = shots[activeIdx];
+      if (!Array.isArray(s.subjects_list)) s.subjects_list = [];
+      const type = document.getElementById("subjectTypeAdd").value;
+      const raw = document.getElementById("subjectLabelAdd").value.trim();
+      const label = raw || `${type} ${s.subjects_list.length + 1}`;
+      s.subjects_list.push({ type, label });
+      document.getElementById("subjectLabelAdd").value = "";
+      renderSubjectChips(s);
+      renderSketch(s);
+      composePrompt(false);
+    }
+
+    function removeSubjectItem(i) {
+      const s = shots[activeIdx];
+      s.subjects_list.splice(i, 1);
+      renderSubjectChips(s);
+      renderSketch(s);
+      composePrompt(false);
+    }
+
     function loadShotToForm(s) {
+      if (!Array.isArray(s.subjects_list)) s.subjects_list = [];
       document.getElementById("shotNo").value = s.shot_no;
       document.getElementById("cameraLabel").value = s.camera_label;
       document.getElementById("timeRange").value = s.time_range;
-      document.getElementById("subjectsCount").value = String(s.subjects || 2);
+      renderSubjectChips(s);
       document.getElementById("framing").value = s.framing || "MS";
-      document.getElementById("cameraAngle").value = s.camera_angle;
-      document.getElementById("cameraMove").value = s.camera_movement;
+      setSelectWithCustom("cameraAngle", "cameraAngleCustom", s.camera_angle);
+      setSelectWithCustom("cameraMove", "cameraMoveCustom", s.camera_movement);
       document.getElementById("actionDesc").value = s.action;
       document.getElementById("propsInput").value = s.props;
       document.getElementById("refVideo").value = s.ref_media;
@@ -394,10 +527,16 @@
       s.shot_no = document.getElementById("shotNo").value.trim() || String(activeIdx + 1);
       s.camera_label = document.getElementById("cameraLabel").value.trim() || "CAMERA A";
       s.time_range = document.getElementById("timeRange").value.trim();
-      s.subjects = Number(document.getElementById("subjectsCount").value || 2);
       s.framing = document.getElementById("framing").value;
-      s.camera_angle = document.getElementById("cameraAngle").value.trim();
-      s.camera_movement = document.getElementById("cameraMove").value.trim();
+
+      const angle = readSelectWithCustom("cameraAngle", "cameraAngleCustom");
+      s.camera_angle = angle.value;
+      s.camera_angle_custom = angle.custom;
+
+      const move = readSelectWithCustom("cameraMove", "cameraMoveCustom");
+      s.camera_movement = move.value;
+      s.camera_movement_custom = move.custom;
+
       s.action = document.getElementById("actionDesc").value;
       s.props = document.getElementById("propsInput").value.trim();
       s.ref_media = document.getElementById("refVideo").value.trim();
@@ -406,19 +545,29 @@
       s.has_dialogue = document.getElementById("hasDialogue").checked;
       s.speaker = document.getElementById("speakerName").value.trim();
       s.dialogue = document.getElementById("dialogueText").value;
+
       renderTabs();
       renderSketch(s);
       composePrompt(false);
     }
 
     function renderSketch(s) {
-      const count = Math.min(Math.max(Number(s.subjects || 1), 1), 3);
-      const xs = count === 1 ? [148] : count === 2 ? [104, 192] : [70, 148, 226];
+      const list = Array.isArray(s.subjects_list) ? s.subjects_list : [];
+      const count = Math.min(list.length, 12);
+      const radius = count >= 7 ? 6.5 : count >= 4 ? 8.5 : 11;
+      const xs = Array.from({ length: count }, (_, i) => 28 + ((i + 0.5) * (240 / count)));
       const props = (s.props || "").toLowerCase();
-      const figs = xs.map(x => `
-        <circle cx="${x}" cy="80" r="11" fill="none" stroke="#241912" stroke-width="2"/>
-        <path d="M ${x-15} 97 Q ${x} 89 ${x+15} 97 L ${x+19} 125 L ${x-19} 125 Z" fill="none" stroke="#241912" stroke-width="1.8"/>
-      `).join("");
+
+      const figs = list.slice(0, 12).map((item, i) => {
+        const x = xs[i];
+        const r = radius;
+        const shortTag = esc((item.type || "SUB").slice(0, 6).toUpperCase());
+        return `
+          <circle cx="${x}" cy="78" r="${r}" fill="none" stroke="#241912" stroke-width="1.9"/>
+          <path d="M ${x - r*1.3} ${78 + r*1.5} Q ${x} ${78 + r*0.8} ${x + r*1.3} ${78 + r*1.5} L ${x + r*1.7} 125 L ${x - r*1.7} 125 Z" fill="none" stroke="#241912" stroke-width="1.6"/>
+          <text x="${x}" y="136" text-anchor="middle" font-size="6.8" fill="#6c5949" font-weight="700">${shortTag}</text>
+        `;
+      }).join("");
 
       let propSvg = `<line x1="10" y1="125" x2="286" y2="125" stroke="#7d6447" stroke-dasharray="5,3"/>`;
       if (/banner|title|safe/.test(props)) propSvg += `<rect x="66" y="13" width="164" height="19" rx="3" fill="#fbf5e8" stroke="#9e2a1c" stroke-width="1.4" stroke-dasharray="4,2"/><text x="148" y="26" text-anchor="middle" font-size="9" fill="#9e2a1c" font-weight="700">SAFE TITLE ZONE</text>`;
@@ -428,58 +577,69 @@
       if (/lamp|deepam|diya/.test(props)) propSvg += `<path d="M 24 127 Q 36 138 48 127 Z" fill="none" stroke="#241912" stroke-width="1.5"/><path d="M 36 126 Q 32 116 36 110 Q 40 116 36 126 Z" fill="none" stroke="#9e2a1c" stroke-width="1.4"/>`;
 
       document.getElementById("sketchHost").innerHTML = `
-        <svg viewBox="0 0 296 156" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="6" width="284" height="144" rx="4" fill="#fffdf7" stroke="#241912" stroke-width="2"/>
-          <line x1="101" y1="6" x2="101" y2="150" stroke="#cbb592" stroke-dasharray="3,3"/>
-          <line x1="195" y1="6" x2="195" y2="150" stroke="#cbb592" stroke-dasharray="3,3"/>
+        <svg viewBox="0 0 296 158" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="284" height="146" rx="4" fill="#fffdf7" stroke="#241912" stroke-width="2"/>
+          <line x1="101" y1="6" x2="101" y2="152" stroke="#cbb592" stroke-dasharray="3,3"/>
+          <line x1="195" y1="6" x2="195" y2="152" stroke="#cbb592" stroke-dasharray="3,3"/>
           ${propSvg}
           ${figs}
           <text x="15" y="23" font-size="11.5" fill="#9e2a1c" font-weight="800">${esc(s.framing || "MS")}</text>
-          <path d="M 246 138 L 272 138" stroke="#9e2a1c" stroke-width="2"/>
-          <polygon points="272,135 279,138 272,141" fill="#9e2a1c"/>
+          <path d="M 246 141 L 272 141" stroke="#9e2a1c" stroke-width="2"/>
+          <polygon points="272,138 279,141 272,144" fill="#9e2a1c"/>
         </svg>
       `;
       document.getElementById("metaCam").textContent = `${s.camera_label} • ${s.camera_angle || "Eye-level"}`;
-      document.getElementById("metaProps").textContent = `Props: ${s.props || "none"}`;
+      document.getElementById("metaProps").textContent = `Subjects: ${list.length} • Props: ${s.props || "none"}`;
     }
 
     function composePrompt(forceReset = false) {
       const s = shots[activeIdx];
+      if (!s) return;
       if (forceReset) s.manual_prompt = false;
       if (s.manual_prompt) return;
 
       const mode = document.getElementById("templateMode").value;
-      const title = document.getElementById("projectTitle").value.trim() || "Untitled";
+      const title = document.getElementById("projectTitle").value.trim() || "Untitled Sequence";
       const ratio = document.getElementById("aspectRatio").value.trim() || "16:9";
       const dur = document.getElementById("totalDuration").value.trim() || "auto";
       const code = String(s.shot_no || activeIdx + 1).padStart(2, "0");
 
-      const dialogueBlock = s.has_dialogue
-        ? `Dialogue (${s.speaker || "Speaker"}): "${s.dialogue}"`
-        : "No dialogue in this block";
+      const subjectsList = Array.isArray(s.subjects_list) ? s.subjects_list : [];
+      const subjectsLine = subjectsList.length
+        ? subjectsList.map(x => `${x.label} (${x.type})`).join(", ")
+        : "None (prop/environment-only shot)";
+
+      const refsLine = s.ref_media || "#[Image1] (maintain exact face, wardrobe, and set continuity)";
+      const propsLine = s.props || "Preserve existing set props only";
+      const layoutLine = s.sketch_notes ? `Spatial layout: ${s.sketch_notes}.` : "";
+      const audioLine = s.ref_audio || "Natural room tone; no unwanted music";
+      const actionLine = (s.action || "Perform the planned shot beat naturally").trim();
+      const moveLine = s.camera_movement || "Static";
+      const angleLine = s.camera_angle || "Eye-level";
+
+      const dialogueLine = s.has_dialogue && (s.dialogue || "").trim()
+        ? `DIALOGUE: ${s.speaker || "Character"} speaks "${s.dialogue.trim()}" with natural lip-sync and matching emotion.`
+        : "DIALOGUE: None. No subtitles, captions, or on-screen text.";
 
       if (mode === "multicam") {
         s.prompt = [
-          `Project: ${title} | Duration: ${dur} | Aspect Ratio: ${ratio}`,
-          `SHOT ${code} — ${s.camera_label}${s.time_range ? ` | [${s.time_range}]` : ""}`,
-          `Camera position / angle: ${s.camera_angle || "Eye-level"}`,
-          `Framing: ${s.framing} | Subjects: ${s.subjects}`,
-          `Camera movement: ${s.camera_movement || "Static"}`,
-          `Action & continuity: ${s.action}`,
-          `Props: ${s.props || "none"}`,
-          `References (Video/Image): ${s.ref_media || "none"}`,
-          `Audio/SFX: ${s.ref_audio || "none"}`,
-          dialogueBlock
+          `SOURCE: #[Video1] | PROJECT: ${title} | DURATION: ${dur} | ASPECT: ${ratio}`,
+          `SHOT ${code} — ${s.camera_label}${s.time_range ? ` [${s.time_range}]` : ""}`,
+          `CAMERA: ${angleLine} | ${s.framing} | Physical movement: ${moveLine} (real parallax, no digital zoom).`,
+          `CAST & PROPS: Subjects (${subjectsList.length}): ${subjectsLine}. Props: ${propsLine}. ${layoutLine}`.trim(),
+          `ACTION & CONTINUITY: ${actionLine} Keep screen direction, lighting, and wardrobe locked to #[Video1].`,
+          `AUDIO: ${audioLine}. ${dialogueLine}`,
+          `NEGATIVE: No face morphing, extra subjects, costume shifts, dissolves, flickering, or watermarks.`
         ].join("\n");
       } else {
         s.prompt = [
-          `ACTIVE REFERENCES: ${s.ref_media || "#[Image1]"}`,
-          `FORMAT: ${dur} | ${ratio} | ${title}`,
-          `SHOT ${code} — ${s.time_range || "beat"} | [${s.framing} / ${s.camera_movement || "Static"}]`,
-          `Action: ${s.action}`,
-          `Props & Lock: ${s.props || "none"}${s.sketch_notes ? ` | Layout: ${s.sketch_notes}` : ""}`,
-          `Audio/SFX: ${s.ref_audio || "none"}`,
-          dialogueBlock
+          `ACTIVE REFERENCES: ${refsLine}`,
+          `FORMAT: ${dur} | ${ratio} | ${title} | Hard cuts, no subtitles, no non-diegetic graphics.`,
+          `SHOT ${code}${s.time_range ? ` (${s.time_range})` : ""} — [${s.framing} | ${angleLine} | ${moveLine}]`,
+          `LOCK: Subjects (${subjectsList.length}): ${subjectsLine}. Props: ${propsLine}. ${layoutLine}`.trim(),
+          `PERFORMANCE: ${actionLine}`,
+          `END STATE: Hold a clear, motivated final pose/frame with consistent lighting.`,
+          `AUDIO: ${audioLine}. ${dialogueLine}`
         ].join("\n");
       }
 
